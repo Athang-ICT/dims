@@ -8,7 +8,7 @@
  * in laminas-mvc-skeleton. This is a good practice, as it prevents sensitive
  * credentials from accidentally being committed into version control.
  * REMEMBER: Do not commit this file to version control if it contains sensitive information!
- * testgeb */
+*/
 use Laminas\Db\Adapter;
 use Laminas\ServiceManager\Factory\InvokableFactory;
 return [
