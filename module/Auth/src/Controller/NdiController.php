@@ -361,9 +361,9 @@ class NdiController extends AbstractActionController
      */
     public function checkLoginStatusAction()
     {
+        
         try {
             $authService = new \Laminas\Authentication\AuthenticationService();
-            
             // First check if already authenticated
             if ($authService->hasIdentity()) {
                 $identity = $authService->getIdentity();
@@ -523,7 +523,9 @@ class NdiController extends AbstractActionController
                                 }
 
                                 if ($cid) {
+                                    error_log('[NDI DEBUG] Entering user lookup for CID: ' . print_r($cid, true) . ' and threadId: ' . print_r($threadId, true));
                                     $user = $this->getDefinedTable(Administration\UsersTable::class)->get(array('cid' => $cid));
+                                    error_log('[NDI DEBUG] User lookup result: ' . json_encode($user));
                                     if ($user && isset($user[0])) {
                                         $userData = $user[0];
                                         $userId = $userData['id'];
@@ -569,6 +571,12 @@ class NdiController extends AbstractActionController
                                         ]);
                                     }
                                 }
+                                // Always redirect to login page if user not found
+                                $redirect = '/dims/public/ndi/login';
+                                return new JsonModel([
+                                    'status' => 'failed',
+                                    'message' => 'User not found for provided credentials.'
+                                ]);
                             }
                         }
                     } catch (\Exception $e) {
