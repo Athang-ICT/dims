@@ -81,20 +81,19 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 # Copy application files
 COPY . /var/www
 
-# Set permissions
+
+# Set permissions and install dependencies before purging build tools
 RUN mkdir -p /var/www/data/cache /var/www/data/uploads \
     && chown -R www-data:www-data /var/www \
     && chmod -R 755 /var/www/public \
-    && chmod -R 777 /var/www/data/cache /var/www/data/uploads
-
-# Install dependencies
-RUN composer install \
-    --no-dev \
-    --optimize-autoloader \
-    --prefer-dist \
-    --no-progress \
-    --ignore-platform-reqs \
-    --no-scripts
+    && chmod -R 777 /var/www/data/cache /var/www/data/uploads \
+    && composer install \
+        --no-dev \
+        --optimize-autoloader \
+        --prefer-dist \
+        --no-progress \
+        --ignore-platform-reqs \
+        --no-scripts
 
 # Expose port
 EXPOSE 80
