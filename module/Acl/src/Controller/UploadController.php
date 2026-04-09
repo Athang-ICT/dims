@@ -333,8 +333,19 @@ class UploadController extends AbstractActionController
 	protected function sanitizePathSegment($segment)
 	{
 		$segment = trim((string) $segment);
+		// Remove directory separators and null bytes
 		$segment = str_replace(array('\\', '/', "\0"), '', $segment);
-		$segment = preg_replace('/\.\.+/', '', $segment);
+		// Remove multiple dots and leading dots
+		$segment = preg_replace('/^\.+/', '', $segment);
+		$segment = preg_replace('/\.+/', '.', $segment); // collapse multiple dots to single
+		// Only allow one dot (for extension), not as first character
+		if (substr_count($segment, '.') > 1) {
+			$parts = explode('.', $segment);
+			$segment = array_shift($parts) . '.' . end($parts);
+		}
+		// Limit length
+		$segment = substr($segment, 0, 64);
+		// Allow only safe characters
 		$segment = preg_replace('/[^A-Za-z0-9._-]/', '', $segment);
 		return $segment;
 	}
@@ -381,7 +392,9 @@ class UploadController extends AbstractActionController
 		endswitch;
 	     
 		header('Content-Type: '.$header);
-		header('Content-Disposition: attachment; filename="' . $name .'.'.$ext. '"');
+		// Use basename to avoid header injection
+		$safeName = basename($name);
+		header('Content-Disposition: attachment; filename="' . $safeName .'.'.$ext. '"');
 		readfile($file);
 	}
 }
