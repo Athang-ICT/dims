@@ -37,7 +37,7 @@ return [
 			'sr' => [
 				'type'    => Segment::class,
 				'options' => [
-						'route'       => '/sen[/:action][/:id]',
+						'route'       => '/senn[/:action][/:id]',
 						'constraints' => [
 							'action'     => '[a-zA-Z][a-zA-Z0-9_-]*',
 							'id'     	 => '[a-zA-Z0-9_-]*',
@@ -51,7 +51,7 @@ return [
 			'rr' => [
 				'type'    => Segment::class,
 				'options' => [
-						'route'       => '/result[/:action][/:id]',
+						'route'       => '/results[/:action][/:id]',
 						'constraints' => [
 							'action'     => '[a-zA-Z][a-zA-Z0-9_-]*',
 							'id'     	 => '[a-zA-Z0-9_-]*',
