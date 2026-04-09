@@ -5,8 +5,6 @@
  * security-sensitive configuration information. Copy this file without the
  * .dist extension at the end and populate values as needed.
  * NOTE: This file is ignored from Git by default with the .gitignore included
- * in laminas-mvc-skeleton. This is a good practice, as it prevents sensitive
- * credentials from accidentally being committed into version control.
  * REMEMBER: Do not commit this file to version control if it contains sensitive information!
 */
 use Laminas\Db\Adapter;
