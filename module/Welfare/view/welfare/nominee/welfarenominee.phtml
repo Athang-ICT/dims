@@ -1,0 +1,62 @@
+<?php
+$this->headTitle($this->title);
+?>
+<?php echo $this->tabs_helper(array(921,924)); ?>
+<div class="card">
+    <div class="card-header">
+        <div class="btn-group pull-right">
+            <?= $this->button(2); ?>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table id="datatable" class="d-style w-100 table text-dark-m1 text-95 border-y-1 brc-black-tp11 collapsed dtr-table">
+            <thead class="tsticky-nav text-primary-d1 text-uppercase text-100">
+                <tr>
+                    <th>#</th>
+                    <th>Monk CID</th>
+                    <th>Monk Name</th>
+                    <th>Nominee CID</th>
+                    <th>Nominee Name</th>
+                    <th>Relationship</th>
+                    <th>Phone No</th>
+                    <th>Dzongkhag</th>
+                    <th>Gewog</th>
+                    <th>Village</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php
+                    $i = 1;
+                    foreach ($this->nominee as $row): ?>
+                        <tr>
+                            <td><?php echo $i++; ?></td>
+                            <td><?php echo $this->empObj->getColumn($row['monk'],'cid'); ?></td>
+                            <td><?php echo $this->empObj->getColumn($row['monk'],'full_name'); ?></td>
+                            <td><?php echo $row['cid']; ?></td>
+                            <td><?php echo $row['name']; ?></td>
+                            <td><?php echo $this->relationObj->getColumn($row['relation'],'relation'); ?></td>
+                            <td><?php echo $row['phone']; ?></td>
+                            <td><?php echo $this->dzongkhagObj->getColumn($row['dzongkhag'],'district'); ?></td>
+                            <td><?php echo $this->gewogObj->getColumn($row['gewog'],'block'); ?></td>
+                            <td><?php echo $this->villageObj->getColumn($row['village'],'village'); ?></td>
+                            <td><?php echo $this->button(1,$row['id']); ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- modal placeholder -->
+<div id="modal" class="modal fade" tabindex="-1" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content"></div>
+    </div>
+</div>
+<script>
+	$('document').ready(function(){
+		$('#dataTables').DataTable({"paging":   true,});
+	});	
+	</script>

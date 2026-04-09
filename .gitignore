@@ -1,0 +1,61 @@
+# IDE and Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+*.code-workspace
+
+# PHP
+vendor/
+composer.lock
+
+# Environment and Secrets
+.env
+.env.local
+.env.*.local
+!k8s/secret.yaml.example
+
+# Application Cache and Temp
+data/cache/*
+data/uploads/*
+!data/cache/.gitkeep
+!data/uploads/.gitkeep
+
+# Logs
+*.log
+
+# Database
+*.sql
+database.sql
+
+# Docker
+.docker/
+
+# Kubernetes
+kubeconfig.yaml
+kubeconfig
+singye-kubeconfig.yaml
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Build artifacts
+build/
+dist/
+*.tar.gz
+*.zip
+
+# Development
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# PHPUnit
+.phpunit.result.cache
+coverage/
+
+# Local configuration overrides
+config/autoload/*.local.php

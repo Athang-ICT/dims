@@ -1,0 +1,74 @@
+RewriteEngine On
+
+# Block request smuggling via proxy override headers (used in 403 bypass probes)
+# Each rule checks for a specific dangerous header AND ensures the path is NOT /webhook
+# (webhook path must allow X-Forwarded-* from ngrok tunnel)
+RewriteCond %{HTTP:X-Original-URL} .+
+RewriteCond %{REQUEST_URI} !^/webhook [NC]
+RewriteRule ^ - [F,L]
+
+RewriteCond %{HTTP:X-Rewrite-URL} .+
+RewriteCond %{REQUEST_URI} !^/webhook [NC]
+RewriteRule ^ - [F,L]
+
+RewriteCond %{HTTP:X-Host} .+
+RewriteCond %{REQUEST_URI} !^/webhook [NC]
+RewriteRule ^ - [F,L]
+
+RewriteCond %{HTTP:X-HTTP-Method-Override} .+
+RewriteCond %{REQUEST_URI} !^/webhook [NC]
+RewriteRule ^ - [F,L]
+
+# Block encoded traversal probes at web server layer
+RewriteCond %{THE_REQUEST} (\.{2}/|%2e%2e%2f|%2e%2e/) [NC,OR]
+RewriteCond %{REQUEST_URI} (\.{2}/|%2e%2e%2f|%2e%2e/) [NC]
+RewriteRule ^ - [F,L]
+
+# Allow census-api directory to be accessed directly without routing to index.php
+RewriteRule ^census-api/ - [L]
+
+RewriteCond %{REQUEST_FILENAME} -s [OR]
+RewriteCond %{REQUEST_FILENAME} -l [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^.*$ - [L]
+
+# The following rewrites all other queries to index.php. The
+# condition ensures that if you are using Apache aliases to do
+# mass virtual hosting or installed the project in a subdirectory,
+# the base path will be prepended to allow proper resolution of
+# the index.php file; it will work in non-aliased environments
+# as well, providing a safe, one-size fits all solution.
+RewriteCond %{REQUEST_URI}::$1 ^(/.+)/(.*)::\2$
+RewriteRule ^(.*) - [E=BASE:%1]
+RewriteRule ^(.*)$ %{ENV:BASE}/index.php [L]
+
+# Reduce metadata leakage from static responses
+FileETag None
+
+# --- Security Headers (Safe) ---
+# Apply only when mod_headers is available
+<IfModule mod_headers.c>
+# Remove framework/server fingerprint headers where possible
+Header always unset X-Powered-By
+Header always unset Server
+Header always unset ETag
+Header always unset Last-Modified
+Header onsuccess unset ETag
+Header onsuccess unset Last-Modified
+Header always edit Server ".*" "Apache"
+Header onsuccess edit Server ".*" "Apache"
+
+# Prevent Clickjacking
+Header always set X-Frame-Options "SAMEORIGIN"
+# Prevent some XSS
+Header set X-XSS-Protection "1; mode=block"
+# Prevent MIME-type sniffing
+Header set X-Content-Type-Options "nosniff"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set Permissions-Policy "geolocation=(), camera=(), microphone=()"
+Header always set Cross-Origin-Opener-Policy "same-origin"
+Header always set Cross-Origin-Embedder-Policy "require-corp"
+Header always set Cross-Origin-Resource-Policy "same-origin"
+</IfModule>
+# --- Disable Directory Browsing ---
+Options -Indexes

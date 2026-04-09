@@ -1,0 +1,385 @@
+<?php
+$this->headTitle();
+foreach($payment as $row);
+?>
+
+
+    <!-- ================= MODAL HEADER ================= -->
+<div class="card">
+	<div class="card-header">
+		<h3 class="card-title text-125 text-orange-d4">
+			Edit Payment
+		</h3>
+	</div>
+	<div class="card-body px-3 pb-1">
+	    <form id="NomineeForm" method="post" action="<?php echo $this->url('payment', ['action' => 'editpayment','id'=>$row['id']]); ?>" enctype="multipart/form-data">
+        <!-- ================= MODAL BODY ================= -->
+            <div class="row">
+            <div class="mb-3 col-lg-4">
+					<label for="date">Date</label> 
+					<small class="text-muted">*<span class="text-danger">This field is mandatory</span></small>
+					<div class="input-group">
+						<input class="form-control" type="date" placeholder="Select" id="date" name="date" value="<?php echo $row['date'];?>"  required/>
+					</div>
+				</div>
+               <div class="mb-3 col-lg-4">
+                    <label>Type</label>
+                    <select type="text" id="type" name="type" class="form-control select2" >
+                        <option value="">Select</option>
+                        <?php foreach($type as $types):?>
+                            <option value="<?php echo $types['id'];?>" <?php echo ($types['id']==$row['type'])?'selected':'';?>><?php echo $types['type'];?></option>
+                        <?php endforeach;?>
+                    </select>
+                </div>
+                <div class="mb-3 col-lg-4">
+                    <label>Monk</label>
+                    <select type="text" id="monk" name="monk" class="form-control select2" >
+                        <option value="">Select</option>
+						<?php foreach($monk as $monks):?>
+							<option value="<?php echo $monks['id'];?>" <?php echo ($monks['id']==$row['monk'])?'selected':'';?>><?php echo $monks['full_name']?></option>
+							<?php endforeach;?>
+									
+                    </select>
+                </div>
+            </div>
+                <!-- Nominee CID -->
+            <div class="row">
+                <div class="col-lg-4 form-group">
+                    <label>Nominee</label>
+                    <select type="text" id="nominee" name="nominee" class="form-control select2" >
+                        <option value="">Select</option>
+						<?php if($row['type']==1):
+							foreach($this->snomineeObj->get(array('monk'=>$row['monk'])) as $snominee):?>
+							<option value="<?php echo $snominee['id'];?>" <?php echo ($snominee['id']==$row['nominee'])?'selected':'';?>><?php echo $snominee['name']?></option>
+							<?php endforeach;
+							else: foreach($this->wnomineeObj->get(array('monk'=>$row['monk'])) as $wnominee):?>
+						<option value="<?php echo $wnominee['id'];?>" <?php echo ($wnominee['id']==$row['nominee'])?'selected':'';?>><?php echo $wnominee['name']?></option>
+						<?php endforeach;endif;?>
+                    </select>
+                </div>
+               <div class="col-lg-4 form-group">
+                    <label>No of Year served</label>
+                    <input type="text" id="year"name="year" class="form-control"   value="<?php echo $row['no_year'];?>">
+                </div>
+                <div class="col-lg-4 form-group">
+                    <label>Amount</label>
+                    <input type="text" id="amount"name="amount" class="form-control"  value="<?php echo $row['amount'];?>" readonly>
+                </div>
+            </div>
+            <div class="mt-2 border-t-1 bgc-secondary-l4 brc-secondary-l2 py-35 mx-n25 text-right">
+                <div class="offset-md-3 col-md-9 text-nowrap">
+                <button type="submit" class="btn btn-success"><span class="fa fa-check"></span> Save</button>
+                <button type="button" class="btn btn-warning"  ><i class="fa fa-times"></i> Cancel </button> 
+                </div>
+            </div>
+		</form>
+    </div>
+ </div>
+
+<script>
+$('document').ready(function(){
+	// CID lookup functionality
+	$('#cid').on('change', function(){
+		$.post(
+			"<?php echo $this->url('employee', array('action' => 'getciddtl'));?>",
+			{
+				cid: $(this).val(),
+			},
+			function(data){
+				console.log(data); 
+				$('#cid').val(data.cid);
+				$('#full_name').val(data.name);
+				$('#full_name_dzo').val(data.name_dzo);
+				$('#father_name').val(data.fatherName);
+				$('#mother_name').val(data.motherName);
+				$('#dob').val(data.dob);
+				$('#thram_no').val(data.thram_no);
+				$('#house_no').val(data.house_no);
+				$('#dzongkhag').val(data.dzongkhag);
+				$('#gewog').val(data.gewog);
+				$('#village').val(data.village);
+				var gender = data.gender;
+				if (gender === "male") {
+					$('#male').prop('checked', true);
+				} else if (gender === "female") {
+					$('#female').prop('checked', true);
+				}
+				if(data.dob == ''){ $('#message1').html(data.message);	}
+			},
+			'json'
+		);
+	});
+	// Dzongkhag change handler
+	$('select#type').on('change',function(){
+		$.post(
+			"<?php echo $this->url('payment', array('action' => 'getmonk'));?>",
+			{
+				typeId: $(this).val(),
+			},
+			function(data){
+				$('select#monk').html(data.monk);
+				$('select#monk').trigger('chosen:updated');
+			},
+			'json'
+		);
+	});
+
+	// Gewog change handler
+	$('select#monk,#type').on('change',function(){
+		$.post(
+			"<?php echo $this->url('payment', array('action' => 'getnominee'));?>",
+			{
+				monk: $("#monk").val(),
+                type: $("#type").val(),
+			},
+			function(data){
+                console.log(data);
+				$('select#nominee').html(data.nominee);
+				$('select#nominee').trigger('chosen:updated');
+			},
+			'json'
+		);
+	});	
+    $('#year').on('input',function(){
+        console.log($(this).val());
+		$.post(
+			"<?php echo $this->url('payment', array('action' => 'getamount'));?>",
+			{
+				typeId: $('#type').val(),
+                year: $(this).val(),
+			},
+			function(data){
+                console.log(data);
+				$('#amount').val(data.amount);
+			},
+			'json'
+		);
+	});
+	// Form validation setup
+	const fv = FormValidation.formValidation(document.getElementById('#form'), {
+		fields: {
+			cid: {
+				validators: {
+					remote: {
+						data: {
+							type:'cid',
+						},
+						message: 'This cid has been already Registered.',
+						method: 'POST',
+						url: "<?php echo $this->url('employee', array('action' => 'getvalidfield'));?>",
+					},
+					stringLength: {
+						min: 11,
+						max: 11,
+						message: 'The cid no. must be 11 digits.'
+					},
+				}
+			},
+			full_name: {
+				validators: {
+					notEmpty: {
+						message: 'Please provide Name.'
+					},
+				}
+			},
+			r_location: {
+				validators: {
+					notEmpty: {
+						message: 'Please provide Your Registration Institute.'
+					},
+				}
+			},
+			appointment: {
+				validators: {
+					callback: {
+						message: 'Select the appointment',
+						callback: function(input) {
+							return input.value !== '-1';
+						},
+					},
+				},
+			},
+			dzongkhag: {
+				validators: {
+					callback: {
+						message: 'Select the Dzongkhag',
+						callback: function(input) {
+							return input.value !== '-1';
+						},
+					},
+				},
+			},
+			gewog: {
+				validators: {
+					callback: {
+						message: 'Select the gewog',
+						callback: function(input) {
+							return input.value !== '';
+						},
+					},
+				},
+			},
+			village: {
+				validators: {
+					callback: {
+						message: 'Select the Village',
+						callback: function(input) {
+							return input.value !== '';
+						},
+					},
+				},
+			},
+			department: {
+				validators: {
+					callback: {
+						message: 'Select the Department',
+						callback: function(input) {
+							return input.value !== '';
+						},
+					},
+				},
+			},
+			activity: {
+				validators: {
+					callback: {
+						message: 'Select the Activity',
+						callback: function(input) {
+							return input.value !== '';
+						},
+					},
+				},
+			},
+			office_order_date: {
+				validators: {
+					callback: {
+						message: 'Select the Year of Appointment date',
+					},
+				},
+			},
+			start_date: {
+				validators: {
+					callback: {
+						message: 'Select the Year of registration date',
+					},
+				},
+			},
+			location: {
+				validators: {
+					callback: {
+						message: 'Select the Institute',
+						callback: function(input) {
+							return input.value !== '';
+						},
+					},
+				},
+			},
+			region: {
+				validators: {
+					callback: {
+						message: 'Select the Region',
+						callback: function(input) {
+							return input.value !== '';
+						},
+					},
+				},
+			},
+			position_title: {
+				validators: {
+					callback: {
+						message: 'Select the Position Title',
+						callback: function(input) {
+							return input.value !== '';
+						},
+					},
+				},
+			},
+			type: {
+				validators: {
+					callback: {
+						message: 'Select the Category',
+						callback: function(input) {
+							return input.value !== '';
+						},
+					},
+				},
+			},
+			tsenzin_no: {
+				validators: {
+					callback: {
+						message: 'Please enter Tsenzin year',
+						callback: function(input) {
+							// Only validate if tsenzin is 'yes'
+							const tsenzinValue = $('input[name=tsenzin]:checked').val();
+							if (tsenzinValue === 'yes') {
+								return input.value.trim() !== '';
+							}
+							return true;
+						},
+					},
+				},
+			},
+			dharma_name: {
+				validators: {
+					callback: {
+						message: 'Please enter Dharma Name',
+						callback: function(input) {
+							// Only validate if tsenzin is 'yes'
+							const tsenzinValue = $('input[name=tsenzin]:checked').val();
+							if (tsenzinValue === 'yes') {
+								return input.value.trim() !== '';
+							}
+							return true;
+						},
+					},
+				},
+			},
+			dratshang: {
+				validators: {
+					callback: {
+						message: 'Please select Dratshang',
+						callback: function(input) {
+							// Only validate if tsenzin is 'yes'
+							const tsenzinValue = $('input[name=tsenzin]:checked').val();
+							if (tsenzinValue === 'yes') {
+								return input.value !== '';
+							}
+							return true;
+						},
+					},
+				},
+			},
+		},
+		plugins: {
+			trigger: new FormValidation.plugins.Trigger(),
+			bootstrap5: new FormValidation.plugins.Bootstrap5({
+				rowSelector: '.mb-3',
+			}),
+			submitButton: new FormValidation.plugins.SubmitButton(),
+			defaultSubmit: new FormValidation.plugins.DefaultSubmit(),
+		},
+	}).on('core.element.validated', function (e) {
+		if (e.valid) {
+			$('div#'+ e.field.replace('[]','') +'_chosen').removeClass('is-invalid');
+			$('div#'+ e.field.replace('[]','') +'_chosen').addClass('is-valid');
+		} else {
+			$('div#'+ e.field.replace('[]','') +'_chosen').removeClass('is-valid');
+			$('div#'+ e.field.replace('[]','') +'_chosen').addClass('is-invalid');
+		}
+	}).on('core.form.validating', function() {
+		// Temporarily disable validation for tsenzin fields when tsenzin is 'no'
+		const tsenzinValue = $('input[name=tsenzin]:checked').val();
+		if (tsenzinValue === 'no') {
+			fv.disableValidator('tsenzin_no');
+			fv.disableValidator('dharma_name');
+			fv.disableValidator('dratshang');
+		} else {
+			fv.enableValidator('tsenzin_no');
+			fv.enableValidator('dharma_name');
+			fv.enableValidator('dratshang');
+		}
+	});
+});
+</script>
+
+
+

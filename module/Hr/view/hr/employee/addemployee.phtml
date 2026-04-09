@@ -1,0 +1,741 @@
+<?php
+
+
+/* ---------- SAFE DEFAULTS ---------- */
+$tsenzin = 'no'; // Changed default to 'no'
+
+/* ---------- LOAD LATEST INFO SAFELY ---------- */
+if (!empty($latest_info)) {
+    foreach ($latest_info as $his) {
+        // Get tsenzin from latest_info
+        if (isset($his['tsenzin'])) {
+            $tsenzin = $his['tsenzin'];
+        }
+    }
+}
+
+/* ---------- LOAD EMPLOYEE DATA SAFELY ---------- */
+if (!empty($employee)) {
+    foreach ($employee as $row) {
+        // Get sen from employee
+        if (isset($row['sen'])) {
+            $sen = $row['sen'];
+        }
+    }
+}
+?>
+<div class="card">
+	<div class="card-header">
+		<h3 class="card-title text-125 text-orange-d4">
+			GENERAL
+		</h3>
+	</div>
+	<div class="card-body px-3 pb-1">
+		<form id="form" method="post" action="<?php echo $this->url('employee', array('action' => 'addemployee')); ?>" enctype="multipart/form-data">
+			<input type="hidden" name="csrf_token" value="<?php echo isset($csrf_token) ? $csrf_token : (isset($this->csrf_token) ? $this->csrf_token : ''); ?>" />
+			<div class="row">
+				<div class="mb-3 col-lg-6">
+				  <label for="cid_av" class="control-label">CID</label>
+					<div class="radio">
+						<label>
+							<input class="ace" type="radio" name="cid_av" id="yes" value="1" checked />
+							<span class="lbl"> Yes </span>
+						</label>
+						<label>
+							<input class="ace" type="radio" name="cid_av" id="no" value="0" />
+							<span class="lbl"> No </span>
+						</label>
+					</div>
+				</div>
+				<div class="mb-3 col-lg-3" id="cidno">
+					<label for="cid">CID No.</label>
+					<div class="input-group">
+						<div class="input-group-prepend">
+							<span class="input-group-text"><i class="fa fa-user-o bigger-110"></i></span>
+						</div>
+						<input class="form-control" type="text" placeholder="Citizen ID" id="cid" name="cid" autocomplete="off" required/>
+					</div>
+				</div>
+			</div>
+			<div class="row">
+				<div class="mb-3 col-lg-3">
+					<label for="full_name">Full Name</label>
+					<small class="text-muted"><span class="text-danger">*Mandatory</span></small>
+					<div class="input-group">
+						<input class="form-control" type="text" placeholder="Full Name" id="full_name" name="full_name" value="" autocomplete="off" required/>
+					</div>
+				</div>
+				<div class="mb-3 col-lg-3">
+					<label for="full_name_dzo" class="uchen">མིང་།</label>
+					<div class="input-group">
+						<input class="form-control" type="text" placeholder="Full Name in Dzongkha" id="full_name_dzo" name="full_name_dzo" value="" autocomplete="off" required/>
+					</div>
+				</div>
+				<div class="mb-3 col-lg-3">
+					<label for="dob">DOB</label> 
+					<small class="text-muted"><span class="text-danger">*Mandatory</span></small>
+					<div class="input-group">
+						<input class="form-control" type="date" placeholder="Select" id="dob" name="dob" value="" autocomplete="off" required/>
+					</div>
+				</div>
+				<div class="mb-3 col-lg-3">
+					<label for="gender" class="control-label">Gender</label>
+					<div class="radio">
+						<label>
+							<input class="ace" type="radio" name="gender" id="male" value="male" />
+							<span class="lbl"> Male </span>
+						</label>
+						<label>
+							<input class="ace" type="radio" name="gender" id="female" value="female" />
+							<span class="lbl"> Female </span>
+						</label>
+					</div>
+				</div>
+				<div class="mb-3 col-lg-1">
+					<label for="height" class="control-label">Height(CM):</label>
+					<input type="text" name="height" id="height" class="form-control" placeholder="height" />
+				</div>
+				<div class="mb-3 col-lg-2">
+					<label for="blood_group" class="control-label">Blood(G)</label>
+					<select name="blood_group" id="blood_group" class="form-control" data-placeholder="Select">
+						<option value="">Select</option>
+						<option value="A+"> A+ </option>
+						<option value="A-"> A- </option>
+						<option value="B+"> B+ </option>
+						<option value="B-"> B- </option>
+						<option value="AB+"> AB+ </option>
+						<option value="AB-"> AB- </option>
+						<option value="O+"> O+ </option>
+						<option value="O-"> O- </option>
+					</select>
+				</div>
+				<div class="mb-3 col-lg-3">
+					<label for="class" class="control-label">Zinda</label>
+					<select class="form-control" id="class" name="class" data-placeholder="Select" required >
+						<option value="-1">Select</option>
+						<?php 
+						foreach ($program as $program):
+						?>
+							<option value="<?php echo $program['id'];?>">
+								<?php echo $program['name'];?>
+							</option>
+						<?php
+						endforeach;
+						?>
+					</select>
+				</div>
+				<div class="mb-3 col-lg-3">
+					<label for="nationality" class="control-label">Nationality</label>
+					<input type="text" name="nationality" id="nationality" class="form-control" placeholder="nationality" style="text-transform:uppercase" />
+				</div> 
+				<div class="mb-3 col-lg-3">
+					<label class="control-label">SEN Status</label>
+					<div class="radio">
+						<label>
+							<input class="ace" type="radio" name="sen" value="1">
+							<span class="lbl"> Yes </span>
+						</label>
+
+						<label>
+							<input class="ace" type="radio" name="sen" value="0" checked>
+							<span class="lbl"> No </span>
+						</label>
+					</div>
+				</div>
+				<div class="mb-3 col-lg-3">
+					<label for="region" class="control-label">Dzongkhag</label>
+					<small class="text-muted"><span class="text-danger"></span></small>
+					<select class="form-control" id="region" name="region" data-placeholder="Select"  required >
+						<option value="">Select</option>
+						<?php 
+						foreach ($dzongkhags as $dzongkhag):
+							?>
+								<option value="<?php echo $dzongkhag['id'];?>">
+									<?php echo $dzongkhag['district'];?>
+								</option>
+							<?php
+							endforeach;
+							?>
+					</select>
+				</div> 
+					<div class="mb-3 col-lg-3">
+						<label for="location" class="control-label">Organization</label>
+						<small class="text-muted"><span class="text-danger">*Mandatory</span></small>
+						<select class="form-control" id="location" name="location" data-placeholder="Select" required >
+						<option value="">Select</option>
+							<?php $selected_location = isset($this->selected_location) ? (string)$this->selected_location : ''; ?>
+							<?php foreach($location as $locations): ?>
+								<option value="<?php echo $locations['id'];?>" <?php echo ((string)$locations['id'] === $selected_location) ? 'selected' : ''; ?>><?php echo $locations['location'];?></option>
+								<?php endforeach;?>
+						</select>
+					</div>
+					<div class="mb-3  col-lg-6">
+						<label for="tsenzin" class="control-label">Tsenzin</label>
+						<div class="checkbox">
+							<input type="hidden" name="tsenzin" value="no" />
+							<label>
+								<input class="ace" type="checkbox" id="tsenzin" name="tsenzin" value="yes"
+									<?php echo ($tsenzin === 'yes') ? 'checked' : ''; ?>>
+								<span class="lbl"> Yes </span>
+							</label>
+						</div>
+					</div>
+					<div class="mb-3  col-lg-3" id="tsenzin_no_group"> 
+						<label class="control-label" for="tsenzin_no">Tsenzin No.</label>
+						<input type="text" class="form-control" name="tsenzin_no" id="tsenzin_no"  placeholder="Tsenzin No."  /> 
+					</div>
+					<div class="mb-3 col-lg-3" id="dharma_name">
+						<label for="dharma_name" >Dharma Name</label>
+						<div class="input-group">
+							<input class="form-control" type="text" placeholder="Dharma Name in Dzongkha" id="dharma_name" name="dharma_name" value="" autocomplete="off"/>
+						</div>
+					</div>
+					<div class="mb-3 col-lg-3" id="dratshang">
+						<label for="dratshang" >Dratshang(Institution)</label>
+						<small class="text-muted"><span class="text-danger"></span></small>
+						<div class="input-group">
+							<select class="form-control" id="dratshang" name="dratshang" value="" autocomplete="off">
+								<option value="">Select</option>
+								<?php foreach($location as $locations): ?>
+									<option value="<?php echo $locations['id'];?>"><?php echo $locations['location'];?></option>
+									<?php endforeach;?>
+							</select>
+						</div>
+					</div>
+					<div class="mb-3  col-lg-1" id="tsenzin_year_group"> 
+						<label class="control-label" for="tsenzin_year">Year</label>
+						<select class="form-control" name="tsenzin_year" id="tsenzin_year">
+							<option value="">Select</option>
+							<?php for ($year = (int) date('Y'); $year >= 1950; $year--): ?>
+								<option value="<?php echo $year; ?>"><?php echo $year; ?></option>
+							<?php endfor; ?>
+						</select>
+					</div>
+			</div>
+				<h3 class="card-title text-115 text-orange-d4">Contact Details</h3>
+				<hr color="orange">
+			<div class="row">
+				<div class="mb-3 col-lg-3">
+					<label for="email">Email</label>
+					<div class="input-group">
+						<div class="input-group-prepend">
+							<span class="input-group-text">@</span>
+						</div>
+						<input class="form-control" type="text" placeholder="Email" id="email" name="email" value="" autocomplete="off" />
+					</div>
+				</div>
+				<div class="mb-3 col-lg-3">
+					<label for="mobile">Mobile No.</label>
+					<div class="input-group">
+						<div class="input-group-prepend">
+							<span class="input-group-text">+975</span>
+						</div>
+						<input type="text" class="form-control" placeholder="Mobile No." name="mobile" value="" autocomplete="off"  >
+					</div>
+				</div>
+			</div>
+			<h3 class="card-title text-115 text-orange-d4">Permanent Address</h3>
+			<hr color="orange">
+			<div class="row">
+				<div class="mb-3 col-lg-3">
+					<label for="dzongkhag" class="control-label">Dzongkhag</label>
+					<small class="text-muted"><span class="text-danger">*Mandatory</span></small>
+					<select class="form-control" id="dzongkhag" name="dzongkhag" data-placeholder="Select" required >
+						<option value="-1">Select</option>
+						<?php 
+						foreach ($dzongkhags as $dzongkhag):
+						?>
+							<option value="<?php echo $dzongkhag['id'];?>">
+								<?php echo $dzongkhag['district'];?>
+							</option>
+						<?php
+						endforeach;
+						?>
+					</select>
+				</div>        
+				<div class="mb-3 col-lg-3">
+					<label for="gewog" class="control-label">Gewog</label>
+					<small class="text-muted"><span class="text-danger">*Mandatory</span></small>
+					<select class="form-control chosen-widget" id="gewog" name="gewog" data-placeholder="Select" required >
+						<option value="-1">Select</option>
+						<?php 
+						foreach ($gewogs as $gewog):
+						?>
+							<option value="<?php echo $gewog['id'];?>">
+								<?php echo $gewog['block'];?>
+							</option>
+						<?php
+						endforeach;
+						?>
+					</select>
+				</div>
+				<div class="mb-3 col-lg-3">
+					<label for="village" class="control-label">Village</label> 
+					<small class="text-muted"><span class="text-danger">*Mandatory</span></small>
+					<select class="form-control chosen-widget" id="village" name="village" data-placeholder="Select"  required >
+						<option value="-1">Select</option>
+						<?php foreach ($villages as $village):
+						?>
+							<option value="<?php echo $village['id'];?>">
+								<?php echo $village['village'];?>
+							</option>
+						<?php
+						endforeach;
+						?>
+					</select>
+				</div>
+				<div class="mb-3 col-lg-3">
+					<label for="house_no" class="control-label">House No.</label>
+					<input type="text" class="form-control" name="house_no" id="house_no" size="30" > 
+				</div>
+				<div class="mb-3 col-lg-3">
+					<label for="thram_no" class="control-label">Thram No.</label>
+					<input type="text" class="form-control" name="thram_no" id="thram_no" size="30" > 
+				</div>
+			</div>
+			
+				<div class="row" id="job">
+					<h3 class="card-title text-115 text-orange-d4 mb-3 col-lg-12">Profile</h3>
+					<hr color="orange" class="col-lg-12">
+					<div class="mb-3 col-lg-3">
+						<label for="department" class="control-label">Department</label>
+						<small class="text-muted"><span class="text-danger">*Mandatory</span></small>
+						<select class="form-control" data-placeholder="Select" name="department" id="department" required >
+							<option value="-1">Select</option>
+								<?php
+								foreach ($this->departments as $department):
+								?>
+									<option value="<?php echo $department['id'];?>">
+										<?php echo $department['department']; ?>
+									</option>
+								<?php 
+									endforeach;
+								?>
+						</select>
+					</div> 
+					<div class="mb-3 col-lg-3">
+						<label for="activity" class="control-label">Division</label>
+						<small class="text-muted"><span class="text-danger">*Mandatory</span></small>
+						<select class="form-control" data-placeholder="Select" name="activity" id="activity" >
+							<option value="-1">Select</option>
+						</select>
+					</div>   
+					<div class="mb-3 col-lg-3">
+						<label for="position_title" class="control-label">Position Title</label>
+						<small class="text-muted"><span class="text-danger">*Mandatory</span></small>
+						<select class="form-control" id="position_title" name="position_title" data-placeholder="Select"  >
+							<option value="-1">Select</option>
+							<?php 
+							foreach ($this->position as $positionrow):
+							?>
+								<option value="<?php echo $positionrow['id'];?>">
+									<?php echo $positionrow['position_title'];?>
+								</option>
+							<?php
+							endforeach;
+							?>
+						</select>
+					</div>
+					<div class="mb-3 col-lg-3">
+						<label for="appointment" class="control-label">Appointment</label>
+						<small class="text-muted"><span class="text-danger">*Mandatory</span></small>
+						<select class="form-control" id="appointment" name="appointment" data-placeholder="Select" required >
+							<option value="-1">Select</option>
+							<?php 
+							foreach ($this->appoint as $appointrow):
+							?>
+								<option value="<?php echo $appointrow['id'];?>">
+									<?php echo $appointrow['type_of_appointment'];?>
+								</option>
+							<?php
+							endforeach;
+							?>
+						</select>
+					</div>
+					<div class="mb-3 col-lg-3" id="office_order_no">
+						<label for="office_order_no" >Appointment Order No</label>
+						<div class="input-group">
+							<input class="form-control" type="text" placeholder="Appointment Order No" id="office_order_no" name="office_order_no" value="" autocomplete="off" />
+						</div>
+					</div>
+					<div class="mb-3 col-lg-3">
+						<label for="office_order_date">Appointment Date</label>
+						<small class="text-muted"><span class="text-danger">*Mandatory</span></small>
+						<div class="input-group">
+							<input class="form-control" type="date" placeholder="Select" id="office_order_date" name="office_order_date" value="" autocomplete="off" />
+						</div>
+					</div>
+					
+					<div class="mb-3 col-lg-3">
+						<label for="type" class="control-label">Category</label>
+						<small class="text-muted"><span class="text-danger">*Mandatory</span></small>
+						<select class="form-control" id="type" name="type" data-placeholder="Select" >
+							<option value="1">Regular</option>
+							<?php 
+							foreach ($this->emptypes as $emptype):
+							?>
+								<option value="<?php echo $emptype['id'];?>">
+									<?php echo $emptype['emp_type'];?>(<?php echo $emptype['code'];?>)
+								</option>
+							<?php
+							endforeach;
+							?>
+						</select>
+					</div>	
+				</div>
+			<div class="mt-2 border-t-1 bgc-secondary-l4 brc-secondary-l2 py-35 mx-n25 text-right">
+				<div class="offset-md-3 col-md-9 text-nowrap">
+				<button type="submit" class="btn btn-success"><span class="fa fa-check"></span> Save</button>
+				<button type="button" class="btn btn-warning"  ><i class="fa fa-times"></i> Cancel </button> 
+				</div>
+			</div>
+		</form>
+	</div><!-- /.card-body -->
+</div><!-- /.card -->
+<script>
+$('document').ready(function(){
+	// Initialize tsenzin fields FIRST
+	const tsenzinChecked = $('#tsenzin').is(':checked');
+	if (!tsenzinChecked) {
+		$('#tsenzin_no_group').hide();
+		$('#dharma_name').hide();
+		$('#dratshang').hide();
+		$('#tsenzin_year_group').hide();
+		$('#dharma_name input').prop('required', false).val('');
+		$('#dratshang select').prop('required', false).val('');
+		$('#tsenzin_no').prop('required', false).val('');
+		$('#tsenzin_year').prop('required', false).val('');
+	} else {
+		$('#tsenzin_no_group').show();
+		$('#dharma_name').show();
+		$('#dratshang').show();
+		$('#tsenzin_year_group').show();
+		$('#dharma_name input').prop('required', true);
+		$('#dratshang select').prop('required', true);
+		$('#tsenzin_no').prop('required', true);
+		$('#tsenzin_year').prop('required', true);
+	}
+	
+	// CID lookup functionality
+	$('#cid').on('change', function(){
+		$.post(
+			"<?php echo $this->url('employee', array('action' => 'getciddtl'));?>",
+			{
+				cid: $(this).val(),
+			},
+			function(data){
+				console.log(data); 
+				$('#cid').val(data.cid);
+				$('#full_name').val(data.name);
+				$('#full_name_dzo').val(data.name_dzo);
+				$('#father_name').val(data.fatherName);
+				$('#mother_name').val(data.motherName);
+				$('#dob').val(data.dob);
+				$('#thram_no').val(data.thram_no);
+				$('#house_no').val(data.house_no);
+				$('#dzongkhag').val(data.dzongkhag);
+				$('#gewog').val(data.gewog);
+				$('#village').val(data.village);
+				var gender = data.gender;
+				if (gender === "male") {
+					$('#male').prop('checked', true);
+				} else if (gender === "female") {
+					$('#female').prop('checked', true);
+				}
+				if(data.dob == ''){ $('#message1').html(data.message);	}
+			},
+			'json'
+		);
+	});
+
+	// Tsenzin toggle with field requirement changes
+	$('#tsenzin').on('change', function(){
+		if ($(this).is(':checked')){
+			$('#tsenzin_no_group').show();
+			$('#dharma_name').show();
+			$('#dratshang').show();
+			$('#tsenzin_year_group').show();
+			
+			// Make fields required
+			$('#dharma_name input').prop('required', true);
+			$('#dratshang select').prop('required', true);
+			$('#tsenzin_no').prop('required', true);
+			$('#tsenzin_year').prop('required', true);
+		}
+		else {
+			$('#tsenzin_no_group').hide();
+			$('#dharma_name').hide();
+			$('#dratshang').hide();
+			$('#tsenzin_year_group').hide();
+			
+			// Remove required attribute and clear values
+			$('#dharma_name input').prop('required', false).val('');
+			$('#dratshang select').prop('required', false).val('');
+			$('#tsenzin_no').prop('required', false).val('');
+			$('#tsenzin_year').prop('required', false).val('');
+		}
+	});
+
+	// CID availability toggle
+	$('input[type=radio][name=cid_av]').change(function(){
+		if ($(this).val() == "1"){
+			$('#cidno').show();
+			$('#cid').prop('required', true);
+		}
+		else{
+			$('#cidno').hide();
+			$('#cid').prop('required', false).val('');
+		}
+	});
+
+	// Dzongkhag change handler
+	$('select#dzongkhag').on('change',function(){
+		$.post(
+			"<?php echo $this->url('employee', array('action' => 'getgewog'));?>",
+			{
+				dzoId: $(this).val(),
+			},
+			function(data){
+				$('select#gewog').html(data.gewog);
+				$('select#gewog').trigger('chosen:updated');
+			},
+			'json'
+		);
+	});
+
+	// Gewog change handler
+	$('select#gewog').on('change',function(){
+		$.post(
+			"<?php echo $this->url('employee', array('action' => 'getvillage'));?>",
+			{
+				gewogId: $(this).val(),
+			},
+			function(data){
+				$('select#village').html(data.village);
+				$('select#village').trigger('chosen:updated');
+			},
+			'json'
+		);
+	});
+	// Department change handler
+	$('select#department').on('change',function(){
+		$.post(
+			"<?php echo $this->url('employee', array('action' => 'getactivity'));?>",
+			{
+				deptId: $(this).val(),
+			},
+			function(data){
+				$('select#activity').html(data.activity);
+				$('select#activity').trigger('chosen:updated');
+			},
+			'json'
+		);
+	});
+
+
+		
+		// Keep profile section visible for student position; hiding it blocks required fields and save.
+		$('#position_title').on('change', function() {
+			$('#job').show();
+		});
+
+	// Form validation setup
+	const fv = FormValidation.formValidation(document.getElementById('form'), {
+		fields: {
+			cid: {
+				validators: {
+					remote: {
+						data: {
+							type:'cid',
+						},
+						message: 'This cid has been already Registered.',
+						method: 'POST',
+						url: "<?php echo $this->url('employee', array('action' => 'getvalidfield'));?>", 
+					},
+					stringLength: {
+						min: 11,
+						max: 11,
+						message: 'The cid no. must be 11 digits.'
+					},
+				}
+			},
+			full_name: {
+				validators: {
+					notEmpty: {
+						message: 'Please provide Name.'
+					},
+				}
+			},
+			location: {
+				validators: {
+					notEmpty: {
+						message: 'Please provide Your Registration Institute.'
+					},
+				}
+			},
+			appointment: {
+				validators: {
+					callback: {
+						message: 'Select the appointment',
+						callback: function(input) {
+							return input.value !== '-1';
+						},
+					},
+				},
+			},
+			dzongkhag: {
+				validators: {
+					callback: {
+						message: 'Select the Dzongkhag',
+						callback: function(input) {
+							return input.value !== '-1';
+						},
+					},
+				},
+			},
+			gewog: {
+				validators: {
+					callback: {
+						message: 'Select the gewog',
+						callback: function(input) {
+							return input.value !== '';
+						},
+					},
+				},
+			},
+			village: {
+				validators: {
+					callback: {
+						message: 'Select the Village',
+						callback: function(input) {
+							return input.value !== '';
+						},
+					},
+				},
+			},
+			department: {
+				validators: {
+					callback: {
+						message: 'Select the Department',
+						callback: function(input) {
+							return input.value !== '';
+						},
+					},
+				},
+			},
+			activity: {
+				validators: {
+					callback: {
+						message: 'Select the Activity',
+						callback: function(input) {
+							return input.value !== '';
+						},
+					},
+				},
+			},
+			office_order_date: {
+				validators: {
+					callback: {
+						message: 'Select the Year of Appointment date',
+					},
+				},
+			},
+			region: {
+				validators: {
+					callback: {
+						message: 'Select the Region',
+						callback: function(input) {
+							return input.value !== '';
+						},
+					},
+				},
+			},
+			position_title: {
+				validators: {
+					callback: {
+						message: 'Select the Position Title',
+						callback: function(input) {
+							return input.value !== '';
+						},
+					},
+				},
+			},
+			type: {
+				validators: {
+					callback: {
+						message: 'Select the Category',
+						callback: function(input) {
+							return input.value !== '';
+						},
+					},
+				},
+			},
+			tsenzin_no: {
+				validators: {
+					callback: {
+						message: 'Please enter Tsenzin year',
+						callback: function(input) {
+							if ($('#tsenzin').is(':checked')) {
+								return input.value.trim() !== '';
+							}
+							return true;
+						},
+					},
+				},
+			},
+			dharma_name: {
+				validators: {
+					callback: {
+						message: 'Please enter Dharma Name',
+						callback: function(input) {
+							if ($('#tsenzin').is(':checked')) {
+								return input.value.trim() !== '';
+							}
+							return true;
+						},
+					},
+				},
+			},
+			dratshang: {
+				validators: {
+					callback: {
+						message: 'Please select Dratshang',
+						callback: function(input) {
+							if ($('#tsenzin').is(':checked')) {
+								return input.value !== '';
+							}
+							return true;
+						},
+					},
+				},
+			},
+		},
+		plugins: {
+			trigger: new FormValidation.plugins.Trigger(),
+			bootstrap5: new FormValidation.plugins.Bootstrap5({
+				rowSelector: '.mb-3',
+			}),
+			submitButton: new FormValidation.plugins.SubmitButton(),
+			defaultSubmit: new FormValidation.plugins.DefaultSubmit(),
+		},
+	}).on('core.element.validated', function (e) {
+		if (e.valid) {
+			$('div#'+ e.field.replace('[]','') +'_chosen').removeClass('is-invalid');
+			$('div#'+ e.field.replace('[]','') +'_chosen').addClass('is-valid');
+		} else {
+			$('div#'+ e.field.replace('[]','') +'_chosen').removeClass('is-valid');
+			$('div#'+ e.field.replace('[]','') +'_chosen').addClass('is-invalid');
+		}
+	}).on('core.form.validating', function() {
+		if (!$('#tsenzin').is(':checked')) {
+			fv.disableValidator('tsenzin_no');
+			fv.disableValidator('dharma_name');
+			fv.disableValidator('dratshang');
+		} else {
+			fv.enableValidator('tsenzin_no');
+			fv.enableValidator('dharma_name');
+			fv.enableValidator('dratshang');
+		}
+	});
+});
+</script>

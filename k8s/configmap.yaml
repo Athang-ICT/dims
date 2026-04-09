@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dims-config
+  namespace: dims
+data:
+  # Application Configuration
+  APP_ENV: "staging"
+  APP_DEBUG: "false"
+  
+  # Database Configuration (non-sensitive)
+  DB_HOST: "mysql-service"
+  DB_PORT: "3306"
+  DB_NAME: "dims_db"
+  
+  # PHP Configuration
+  PHP_MEMORY_LIMIT: "512M"
+  PHP_MAX_UPLOAD: "50M"
+  PHP_MAX_POST: "100M"
+  PHP_MAX_EXECUTION_TIME: "300"

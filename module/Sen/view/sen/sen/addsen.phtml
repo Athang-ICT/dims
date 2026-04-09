@@ -1,0 +1,131 @@
+<?php
+$this->headTitle($this->title);
+?><!-- =================  HEADER ================= -->
+<div class="card">
+	<div class="card-header">
+		<h3 class="card-title text-125 text-orange-d4">
+			Add SEN
+		</h3>
+	</div>
+	<div class="card-body px-3 pb-1">
+		<form id="#form" method="post" action="<?php echo $this->url('sen', array('action' => 'addsen')); ?>"  enctype="multipart/form-data" >
+        <!-- =================  BODY ================= -->
+            <div class="row">
+           		<div class="mb-3 col-lg-4">
+					<label class="control-label">Dratshang</label>
+					<select class="form-control" id="dratshang" name="dratshang" data-placeholder="Select" >
+						<option value="">Select</option>
+						<?php foreach($this->locationObj->get(array('id'=>$admin_location)) as $dratshang):?>
+							<option value="<?php echo $dratshang['id']; ?>" <?php echo ($source_locs == $dratshang['id'])?'selected':'';?>	>
+								<?php echo $dratshang['location']; ?>
+							</option>
+						<?php endforeach; ?>
+					</select>
+				</div>
+               <div class="mb-3 col-lg-4">
+			  		<label class="control-label" for="full_name">Monk</label>
+					<select class="form-control select2" id="full_name" name="full_name" data-placeholder="Select" >
+						<option value="">Select Student</option>
+						
+					</select>
+                </div>
+			</div>
+					
+				<!-- Questions with Yes/No radio buttons -->
+			<div class="row">
+   				<div class="col-lg-12">
+     	 			<?php foreach ($questions as $question): ?>
+            			<div class="mb-3 " style="margin-bottom: 20px; padding: 15px; border: 1px solid #ddd;">
+							<label class="control-label" style="font-weight: bold; margin-bottom: 10px; display: block;">
+								<?php echo $question['question']; ?>
+							</label>
+							<input type="hidden" name="question[]" value="<?php echo $question['id']; ?>">
+							
+							<div class="radio-group" style="margin-left: 10px;">
+								<?php 
+								// Fetch response options for this question from responsetable
+								// Assuming you have a method to get responses by question_id
+							
+								
+								foreach ($responses as $response): ?>
+									<div class="radio-inline" style="margin-right: 20px;">
+										<label>
+										<input type="radio" name="response[<?php echo $question['id']; ?>]" value="<?php echo $response['id']; ?>">
+													<?php echo $response['response']; ?>
+												
+										</label>
+									</div>
+								
+								<?php endforeach; ?>
+							</div>
+            			</div>
+       				<?php endforeach; ?>
+    			</div>
+			</div>
+            <div class="mt-2 border-t-1 bgc-secondary-l4 brc-secondary-l2 py-35 mx-n25 text-right">
+                <div class="offset-md-3 col-md-9 text-nowrap">
+                <button type="submit" class="btn btn-success"><span class="fa fa-check"></span> Save</button>
+				<a class="btn btn-warning" onclick="javascript:history.back();"><span class="fa fa-times"></span> Cancel </a> 
+                </div>
+            </div>
+		</form>
+    </div>
+</div>
+
+<script>
+$('document').ready(function(){
+	$('select#dratshang').trigger('change');
+	$('select#dratshang').on('change',function(){
+	$.post(
+		"<?php echo $this->url('sen', array('action' => 'getname'));?>",
+		{
+			empId: $(this).val(),
+		},
+		function(data){
+			$('select#full_name').html(data.full_name);
+			$('select#full_name').trigger('chosen:updated');
+		},
+		'json'
+	);
+	});
+	// Form validation setup
+	const fv = FormValidation.formValidation(document.getElementById('#form'), {
+		fields: {
+			dratshang: {
+				validators: {
+					notEmpty: {
+						message: 'Please select Dratshang.'
+					}
+				}
+			},
+			full_name: {
+				validators: {
+					notEmpty: {
+						message: 'Please select Monk.'
+					}
+				}
+			},
+			
+		},
+		plugins: {
+			trigger: new FormValidation.plugins.Trigger(),
+			bootstrap5: new FormValidation.plugins.Bootstrap5({
+				rowSelector: '.mb-3',
+			}),
+			submitButton: new FormValidation.plugins.SubmitButton(),
+			defaultSubmit: new FormValidation.plugins.DefaultSubmit(),
+		},
+	}).on('core.element.validated', function (e) {
+		if (e.valid) {
+			$('div#'+ e.field.replace('[]','') +'_chosen').removeClass('is-invalid');
+			$('div#'+ e.field.replace('[]','') +'_chosen').addClass('is-valid');
+		} else {
+			$('div#'+ e.field.replace('[]','') +'_chosen').removeClass('is-valid');
+			$('div#'+ e.field.replace('[]','') +'_chosen').addClass('is-invalid');
+		}
+	});
+});
+</script>
+
+
+

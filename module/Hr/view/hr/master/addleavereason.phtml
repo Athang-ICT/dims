@@ -1,0 +1,77 @@
+<?php
+/**
+ * View -- of Hr/MasterController/addleavereasonAction
+ */
+$this->headTitle($this->title);
+?>
+
+<form id="form"
+      method="post"
+      action="<?php echo $this->url('master', ['action' => 'addleavereason']); ?>">
+
+    <!-- Modal Header -->
+    <div class="modal-header">
+        <h5 class="modal-title">
+            <i class="fa fa-plus-square-o"></i> <?php echo $this->title; ?>
+        </h5>
+        <button type="button" class="close" data-dismiss="modal">
+            <span>&times;</span>
+        </button>
+    </div>
+
+    <!-- Modal Body -->
+    <div class="modal-body">
+        <div class="panel panel-default">
+            <div class="panel-body">
+
+                <!-- Leave Reason -->
+                <div class="form-group">
+                    <label for="leavereason">Leave Reason</label>
+                    <input type="text"
+                           class="form-control"
+                           name="leavereason"
+                           id="leavereason"
+                           placeholder="Enter Leave Reason"
+                           required>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Footer -->
+    <div class="modal-footer">
+        <button type="submit" class="btn btn-success">
+            <i class="fa fa-check"></i> Save
+        </button>
+        <button type="button" class="btn btn-warning" data-dismiss="modal">
+            <i class="fa fa-times"></i> Cancel
+        </button>
+    </div>
+
+</form>
+
+<script>
+$(document).ready(function () {
+    FormValidation.formValidation(
+        document.getElementById('form'),
+        {
+            fields: {
+                leavereason: {
+                    validators: {
+                        notEmpty: {
+                            message: 'Leave reason is required'
+                        }
+                    }
+                }
+            },
+            plugins: {
+                trigger: new FormValidation.plugins.Trigger(),
+                bootstrap3: new FormValidation.plugins.Bootstrap3(),
+                submitButton: new FormValidation.plugins.SubmitButton(),
+                defaultSubmit: new FormValidation.plugins.DefaultSubmit()
+            }
+        }
+    );
+});
+</script>

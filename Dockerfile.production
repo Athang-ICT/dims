@@ -1,0 +1,103 @@
+# Production Dockerfile for DIMS Application
+FROM php:8.2-apache
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    COMPOSER_ALLOW_SUPERUSER=1 \
+    COMPOSER_NO_INTERACTION=1 \
+    COMPOSER_MEMORY_LIMIT=-1
+
+LABEL maintainer="DIMS Project" \
+    org.label-schema.name="DIMS - Integrated Management System" \
+    org.label-schema.description="Laminas Framework PHP 8.2 Application"
+
+# Set working directory
+WORKDIR /var/www
+
+# Install build dependencies in a distro-agnostic way and compile PHP extensions
+RUN apt-get update && \
+    apt-get upgrade -y && \
+    apt-get install -y --no-install-recommends \
+        ca-certificates \
+        git \
+        zip \
+        unzip \
+        $PHPIZE_DEPS \
+        libpng-dev \
+        libonig-dev \
+        libxml2-dev \
+        libzip-dev \
+        libicu-dev \
+        zlib1g-dev && \
+    docker-php-ext-configure intl && \
+    docker-php-ext-install \
+        pdo_mysql \
+        mbstring \
+        exif \
+        pcntl \
+        bcmath \
+        gd \
+        zip \
+        intl \
+        mysqli && \
+    apt-get purge -y --auto-remove \
+        $PHPIZE_DEPS \
+        libpng-dev \
+        libonig-dev \
+        libxml2-dev \
+        libzip-dev \
+        libicu-dev \
+        zlib1g-dev \
+        git \
+        zip \
+        unzip && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
+# Enable Apache modules
+RUN a2enmod rewrite headers
+
+# Harden Apache and PHP fingerprint exposure
+RUN { \
+    echo 'ServerTokens Prod'; \
+    echo 'ServerSignature Off'; \
+    echo 'TraceEnable Off'; \
+} > /etc/apache2/conf-available/security-hardening.conf \
+    && a2enconf security-hardening \
+    && { \
+        echo 'expose_php=Off'; \
+    } > /usr/local/etc/php/conf.d/security-hardening.ini
+
+# Configure Apache for Laminas
+RUN sed -i 's!/var/www/html!/var/www/public!g' /etc/apache2/sites-available/000-default.conf \
+    && echo '<Directory /var/www/public>\n\
+    Options Indexes FollowSymLinks\n\
+    AllowOverride All\n\
+    Require all granted\n\
+</Directory>' >> /etc/apache2/sites-available/000-default.conf
+
+# Install Composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+# Copy application files
+COPY . /var/www
+
+# Set permissions
+RUN mkdir -p /var/www/data/cache /var/www/data/uploads \
+    && chown -R www-data:www-data /var/www \
+    && chmod -R 755 /var/www/public \
+    && chmod -R 777 /var/www/data/cache /var/www/data/uploads
+
+# Install dependencies
+RUN composer install \
+    --no-dev \
+    --optimize-autoloader \
+    --prefer-dist \
+    --no-progress \
+    --ignore-platform-reqs \
+    --no-scripts
+
+# Expose port
+EXPOSE 80
+
+# Start Apache
+CMD ["apache2-foreground"]

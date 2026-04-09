@@ -1,0 +1,137 @@
+<?php
+/**
+ * 
+ * View -- of Accounts/DemographyController/addcurrencyAction
+ * 
+ */
+$this->headTitle($this->title);
+?>
+<form id="form" method="post" action="<?php echo $this->url('fac', array('action' => 'addconnectivity')); ?>" enctype="multipart/form-data">
+    <div class="modal-header">
+        <h5 class="modal-title"><i class="ace-icon fa fa-plus-square-o"></i> <?php echo $this->title;?></h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>  <!-- /modal-header -->
+    <div class="modal-body">
+        <div class="panel panel-default">
+            <div class="panel-body">
+                <div class="mb-3">
+                    <label for="organization" class="control-label">Institution</label>
+                    <select class="form-control select2-widget" id="organization" name="organization" data-placeholder="Select" required>
+                        <option value=""></option>
+                        <?php foreach ($locations as $loc): ?>
+                            <option value="<?php echo $loc['id']; ?>">
+                                <?php echo $loc['location']; ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>    
+                <div class="mb-3">
+                    <label class="control-label">Do your location have road connection?</label>
+                    <div class="radio">
+                        <label>
+                            <input class="ace" type="radio" name="road" value="1"/>
+                            <span class="lbl"> Yes </span>
+                        </label>
+                        <label>
+                            <input class="ace" type="radio" name="road" value="0" />
+                            <span class="lbl"> No </span>
+                        </label>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="estimated_distance" class="control-label">Estimated Distance</label>
+                    <input type="number" class="form-control" placeholder="Distance in numeric values" name="estimated_distance" id="estimated_distance" required>
+                </div>
+                <div class="mb-3">
+                    <label class="control-label">Do you have internet connection?</label>
+                    <div class="radio">
+                        <label>
+                            <input class="ace" type="radio" name="internet" value="1" />
+                            <span class="lbl"> Yes </span>
+                        </label>
+                        <label>
+                            <input class="ace" type="radio" name="internet" value="0" />
+                            <span class="lbl"> No </span>
+                        </label>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="accssible_to" class="control-label">Internet Accessible to</label>
+                    <input class="form-control" placeholder="Accessible to" name="accssible_to" id="accssible_to" required>
+                </div>
+                <div class="mb-3">
+                    <label class="control-label">Do you have electricity connection?</label>
+                    <div class="radio">
+                        <label>
+                            <input class="ace" type="radio" name="electricity" value="1" />
+                            <span class="lbl"> Yes </span>
+                        </label>
+                        <label>
+                            <input class="ace" type="radio" name="electricity" value="0" />
+                            <span class="lbl"> No </span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>                    
+    </div><!-- /modal-body -->
+    <div class="modal-footer">
+        <button type="submit" class="btn btn-success"><i class="fa fa-check"></i> Save </button>
+        <button type="button" class="btn btn-warning" data-dismiss="modal"><i class="fa fa-times"></i> Cancel </button> 
+    </div><!-- /modal-footer -->
+</form>
+<script>
+$(document).ready(function() {
+    // Initialize Select2 plugin
+    $('.select2-widget').select2({
+        placeholder: 'Select an option',
+        allowClear: true,
+        width: '100%'
+    });
+
+    const fv = FormValidation.formValidation(document.getElementById('form'), {
+        fields: {
+            organization: {
+                validators: {
+                    notEmpty: {
+                        message: 'Please select Organization.'
+                    }
+                }
+            },
+            estimated_distance: {
+                validators: {
+                    notEmpty: {
+                        message: 'Please enter Estimated Distance.'
+                    }
+                }
+            },
+            accssible_to: {
+                validators: {
+                    notEmpty: {
+                        message: 'Please enter Accessible To.'
+                    }
+                }
+            },
+        },
+        
+        plugins: {
+            trigger: new FormValidation.plugins.Trigger(),
+            bootstrap5: new FormValidation.plugins.Bootstrap5({
+                rowSelector: '.mb-3',
+            }),
+            submitButton: new FormValidation.plugins.SubmitButton(),
+            defaultSubmit: new FormValidation.plugins.DefaultSubmit(),
+        },
+    }).on('core.element.validated', function (e) {
+        if (e.valid) {
+            $('div#'+ e.field.replace('[]','') +'_chosen').removeClass('is-invalid');
+            $('div#'+ e.field.replace('[]','') +'_chosen').addClass('is-valid');
+        } else {
+            $('div#'+ e.field.replace('[]','') +'_chosen').removeClass('is-valid');
+            $('div#'+ e.field.replace('[]','') +'_chosen').addClass('is-invalid');
+        }
+    });
+});
+</script>

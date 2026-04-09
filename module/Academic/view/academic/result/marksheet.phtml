@@ -1,0 +1,101 @@
+<?php 
+/**
+ * View -- of Academic/MonkController/addstudentdetails
+ * chophel@athang.com
+ */
+$this->headTitle($this->title);
+?>
+<?php 
+foreach($monk as $monks);
+// print_r($classroom);
+// exit;
+
+ foreach($result as $results);
+foreach($this->resultdetails->get(array('result_id'=>$results['id'])) as $resultdetail);?>	  
+  
+		<!--<div class="widget-toolbar hidden-xs">
+					<div class="btn-list">
+						<?php //if($edit_option){ echo $this->button(2,$row['id']); }?>
+						<span data-bs-toggle='tooltip' data-bs-placement='top' title='PDF Print'>
+							<a class='btn btn-danger btn-xs' id="print">
+							<i class="ace-icon fa fa-file-pdf-o bigger-120"></i></a></span>
+					</div>
+				</div> -->
+<div class="card body" id="print-content">             
+	<div class="col-lg-12 ">
+		<div class="mt-5">
+		<img src="<?php echo $this->basePath() . '/images/logo.png' ?>" align="left" height=150 width=150/>
+		<img src="<?php echo $this->basePath() . '/images/logo.png' ?>" align="right" height=150 width=150/>
+		<p class="uchen text-center" style="font-size:21px;"><b><span style="font-size:45px;">༄༄། །དཀོན་མཆོག་རིན་གསུམ་གྱིས་དགེ་ལེགས་སྩོས།<span></b><br>དཔལ་དོན་འབྲུག་པའི་མཁོན་སློབ་དགེ་འདུད་ཆོས་རྒྱུགས་ལྷན་ཆོགས།</p>	
+ 	</div>
+ <div class="col-lg-12" style="padding-top:50px;">
+			<p class="uchen">ངོ་མིང་ <?php echo $monks['full_name_dzo'];?> གསང་བའི་ཨང་ <?php echo  $this->dzNum($results['index_no'])?> གནམ་ལོ་</p>
+			<p><?php echo 'Name '.$monks['full_name'].' Index No '.$results['index_no'].' year '.$results['academic_year'];?> </p>
+ </div>
+ <div class="col-lg-12" style=" text-align:center;">
+			<p class="uchen">དཔལ་དོན་འབྲུག་པའི་<?php echo $this->program->getColumn($results['class'],'name_dzo');?>་སྐུགས་ཤོག །</p>
+			<p><?php echo $this->program->getColumn($results['class'],'name').' Mark Sheet';?></p>
+ </div>
+			<table class="table uchen" id="trdetails_table" border="2 solid black">
+				<thead style="color:black;border:2px solid black;">
+				<tr style="border:2px solid black;">
+						<td style="border:2px solid black;">ཨང་།</td>
+						<td style="border:2px solid black;">སློབ་མཚན་སོ་སོའི་མིང་།</td>
+						<td style="border:2px solid black;">སྐུགས་བསྡོམས།</td>
+						<td style="border:2px solid black;">ངོས་ཐོབ་དགོས་པ།</td>
+						<td style="border:2px solid black;">ཐོབ་ཡོད་པ།</td>
+					</tr>
+					<tbody>
+					<?php $i=1; foreach ($this->subjectObj->get(array('program'=>$results['class'])) as $subjects): 
+							$marks =	$this->resultdetails->getColumn(array('subject'=>$subjects['id'],'result_id'=>$results['id']),'marks');
+							$id = $this->resultdetails->getColumn(array('subject'=>$subjects['id'],'result_id'=>$results['id']),'id');?>
+					<tr>
+					<td style="border:2px solid black;"><?php  echo  $this->dzNum($i++); ?></td>
+						<td style="border:2px solid black;"><?php echo $this->coursectObj->getColumn($subjects['subject'],'name_dzo');?></td>
+						<td style="border:2px solid black;">༡༠༠</td>
+						<td style="border:2px solid black;">༤༠</td>
+						<td style="border:2px solid black;"> <?php echo  $this->dzNum($marks);?></td>
+					</tr>
+					<?php 
+					endforeach;?>
+					<tr>
+					<?php  $subjects =sizeof($this->subjectObj->get(array('program'=>$results['class'])));
+						$totalmarks=$subjects*100;
+						$totalpass=$subjects*40;?>
+						<td style="border:2px solid black;"></td>
+						<td style="border:2px solid black;text-align:right;">ཡོངས་བསྡོམས།</td>
+						<td style="border:2px solid black;"><?php echo  $this->dzNum($totalmarks);?></td>
+						<td style="border:2px solid black;"><?php echo  $this->dzNum($totalpass);?></td>
+						<td style="border:2px solid black;"><?php echo  $this->dzNum($results['scored_marks']);?></td>  
+					</tr>
+					<tr>
+						<td style="border:2px solid black;"></td>
+						<td style="border:2px solid black;text-align:right;">བརྒྱ་ཆ</td>
+						<td style="border:2px solid black;"><?php echo $this->dzNum($results['percentage']).'%';?></td>
+						<td style="border:2px solid black;"><?php //echo $totalpass;?></td>
+						<td style="border:2px solid black;"><?php //echo $results['scored_marks'];?></td>  
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</form>
+</div>
+<div class="modal fade" id="modal" tabindex="-1" role="dialog" aria-hidden="true">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+		</div><!-- /.modal-content -->
+	</div><!-- /.modal-dialog -->
+</div><!-- /.modal -->
+<script type="text/javascript">	   
+$(function(){
+	 $('#print').gentcpdf({
+		content: '#print-content',
+		src:"<?php echo $this->url('print', array('action' => 'index'));?>",
+		orentation:"P",
+		size: 'A4',
+	});
+	
+});
+</script>
+
+

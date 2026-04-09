@@ -1,0 +1,54 @@
+	<?php
+	/**
+	 * 
+	 * View -- of Hr/MsaterController/leavetypeAction
+	 * 
+	 */
+		$this->headTitle($this->title);
+	?>
+<?php echo $this->tabs_helper(array(551,529,535,554,557)); ?>
+	<div class="card">
+		<div class="card-header">
+			<div class="btn-group pull-right">
+				<?php echo $this->button(2);?>
+			</div>
+		</div>
+		<div class="table-responsive">
+		<table id="datatable" class="d-style w-100 table text-dark-m1 text-95 border-y-1 brc-black-tp11 collapsed dtr-table">
+					<thead class="sticky-nav text-primary-d1 text-uppercase text-100">
+					<tr>
+						<th>#</th>
+						<th>Leaving Reason</th>
+						<th class="no-sort no-printpdf">Action</th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php
+						$i = 1; 
+						foreach ($this->leavereason as $leavereason):
+							$class = ($i % 2 == 0)?"even gradeC":"odd gradeX";?>
+							<tr class="<?php echo $class; ?>">
+								<td><?php echo $i++; ?> </td>
+								<td><?php echo $leavereason['leave_reason']; ?></td>
+								<td>
+									<?php if($this->button(1)!=""):?>
+										<?php echo $this->button(1, $leavereason['id']);?>
+									<?php endif;?>
+								</td>
+							</tr>
+					<?php endforeach;?>
+				</tbody>
+			</table>
+		</div>
+	</div>
+	<!--for modal -->
+	<div id="modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+		<div class="modal-dialog">
+				<div class="modal-content"> </div>
+		</div>
+	</div>
+	<script>
+	$('document').ready(function(){
+		$('#dataTables').DataTable({"paging":   true,});
+	});	
+	</script>

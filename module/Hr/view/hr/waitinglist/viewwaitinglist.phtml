@@ -1,0 +1,102 @@
+<?php
+/**
+ * 
+ * View -- of Hr/MasterController/addapptypeAction
+ * 
+ */
+
+?>
+<form id="#form" method="post" action="<?php echo $this->url('waitinglist', array('action' => 'viewwaitinglist', 'id' => $this->id)); ?>"  enctype="multipart/form-data" >
+   
+    <input type="hidden" name="emp_id" value="<?php echo $this->id; ?>">
+    
+    <div class="modal-header">
+        <h5 class="modal-title"><i class="ace-icon fa fa-plus-square-o"></i> Tsezin Registeration</h5>
+    </div>  
+    <div class="modal-body">
+        <div class="panel panel-default">                       
+            <div class="panel-body">
+         
+                <?php $detailRow = (!empty($detail) && isset($detail[0])) ? $detail[0] : array(); ?>
+                <div class="row">
+                    <div class="col-lg-4 col-md-4 col-sm-12">
+                        <div class="form-group">
+                            <label class="form-label">Name</label>
+                            <input type="text" class="form-control" value="<?php echo isset($detailRow['full_name']) ? $detailRow['full_name'] : ''; ?>" disabled>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-4 col-sm-12">
+                        <div class="form-group">
+                            <label class="form-label">CID</label>
+                            <input type="text" class="form-control" value="<?php echo isset($detailRow['cid']) ? $detailRow['cid'] : ''; ?>" disabled>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-4 col-sm-12">
+                        <div class="form-group">
+                            <label class="form-label">Current Institute</label>
+                            <input type="text" class="form-control" value="<?php echo isset($detailRow['location']) ? $this->locObj->getColumn($detailRow['location'],'location') : ''; ?>" disabled>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-1 col-md-4 col-sm-12">
+                        <div class="form-group">
+                            <label for="tsenzin_year" class="form-label">Year</label>
+                            <select class="form-control" name="tsenzin_year" id="tsenzin_year">
+                                <option value="">Select</option>
+                                <?php for ($year = (int) date('Y'); $year >= 1950; $year--): ?>
+                                    <option value="<?php echo $year; ?>"><?php echo $year; ?></option>
+                                <?php endfor; ?>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-3 col-md-4 col-sm-12">
+                        <div class="form-group">
+                            <label for="tsenzin_no" class="form-label">Tsenzin No</label>
+                            <input type="text" class="form-control" name="tsenzin_no" id="tsenzin_no" placeholder="Enter Tsenzin No" />
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4 col-md-4 col-sm-12">
+                        <div class="form-group">
+                            <label for="dharma_name" class="form-label">Dharma Name</label>
+                            <input type="text" class="form-control" name="dharma_name" id="dharma_name" placeholder="Enter Dharma Name" />
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-3 col-md-4 col-sm-12">
+                        <input type="hidden" name="location" value="<?php echo isset($detailRow['location']) ? $detailRow['location'] : ''; ?>">
+                        <label for="uploadfile" class="form-label"> Attach File:</label>
+                        <input type="file" class="form-control" name="uploadfile" id="uploadfile" />
+                        <input type="hidden" id="filename" name="filename"></p>
+                        <small class="help-block" id="new-attachment-preview" style="display:none; margin-top:5px;"></small>
+                        <small class="help-block">
+                            Allowed types: PDF, JPG, PNG. Max size: 2MB.
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal-footer">
+        <button type="submit" class="btn btn-success"><i class="fa fa-check"></i> Save </button>
+        <button type="button" class="btn btn-warning" data-dismiss="modal" ><i class="fa fa-times"></i> Cancel </button> 
+    </div>  
+</form>
+
+<script>
+$('document').ready(function(){
+    const fv = FormValidation.formValidation(document.getElementById('#form'), {
+     
+        plugins: {
+            trigger: new FormValidation.plugins.Trigger(),
+            bootstrap3: new FormValidation.plugins.Bootstrap3(),
+            submitButton: new FormValidation.plugins.SubmitButton(),
+            defaultSubmit: new FormValidation.plugins.DefaultSubmit(),
+        },
+    });
+});
+</script>

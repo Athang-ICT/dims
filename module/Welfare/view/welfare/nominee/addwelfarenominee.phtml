@@ -1,0 +1,264 @@
+<?php
+$this->headTitle();
+//print_r($count);
+?>
+
+
+    <!-- ================= MODAL HEADER ================= -->
+<div class="card">
+	<div class="card-header">
+		<h3 class="card-title text-125 text-orange-d4">
+			Add Welfare Nominee
+		</h3>
+	</div>
+	<div class="card-body px-3 pb-1">
+	    <form id="NomineeForm" method="post" action="<?php echo $this->url('nominee', ['action' => 'addwelfarenominee']); ?>" enctype="multipart/form-data">
+        <!-- ================= MODAL BODY ================= -->
+            <div class="row">
+                <div class="mb-3 col-lg-4">
+                    <label>Monk</label>
+                    <select type="text" id="monk" name="monk" class="form-control select2" >
+                        <option value="">Select</option>
+                        <?php foreach($monk as $monks):?>
+                            <option value="<?php echo $monks['id'];?>"><?php echo $monks['full_name'].'/'.$monks['cid'];?></option>
+                        <?php endforeach;?>
+                    </select>
+                </div>
+            </div>
+			<?php for($i=1;$i<=$count;$i++):?>
+            <h5 class="card-title text-125 text-orange-d4">Nominee <?php echo $i;?></h5>
+            <hr>
+                <!-- Nominee CID -->
+            <div class="row">
+                <div class="col-lg-4 mb-3">
+                    <label>Nominee CID</label>
+                    <input type="text" id="cid" name="cid[]" class="form-control tr_cid ">
+                </div>
+                <div class="col-lg-4 mb-3">
+                    <label>Full Name</label>
+                    <input type="text"  id="name" name="name[]" class="form-control tr_name">
+                </div>
+
+                <div class="col-lg-4 mb-3">
+                    <label>Relationship</label>
+                    <select type="text" id="relationship"name="relationship[]" class="form-control tr_relation"  >
+                        <option value="">Select</option>
+                        <?php foreach($relation as $relations):?>
+                            <option value="<?php echo $relations['id'];?>"><?php echo $relations['relation'];?></option>
+                        <?php endforeach;?>
+                    </select>
+                </div>
+                <div class="col-lg-4 mb-3">
+                    <label>Phone Number</label>
+                    <input type="text" id="phone" name="phone[]" class="form-control">
+                </div>
+                <div class="col-lg-4 mb-3">
+                    <label>Dzongkhag</label>
+                    <select id="dzongkhag" name="dzongkhag[]" class="form-control tr_dzongkhag ">
+                        <option value="">Select Dzongkhag</option>
+                        <?php foreach ($this->dzongkhag as $dz): ?>
+                            <option value="<?= $dz['id'] ?>">
+                                <?= $dz['district'] ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+
+                <div class="col-lg-4 mb-3">
+                    <label>Gewog</label>
+                    <select id="gewog" name="gewog[]" class="form-control tr_gewog ">
+                        <option value="">Select Gewog</option>
+						<?php foreach ($gewogs as $gewog):
+						?>
+							<option value="<?php echo $gewog['id'];?>">
+								<?php echo $gewog['block'];?>
+							</option>
+						<?php
+						endforeach;?>
+                    </select>
+                </div>
+                <div class="col-lg-4 mb-3">
+                    <label>Village</label>
+                    <select id="village" name="village[]" class="form-control tr_village "
+                            required>
+                        <option value="">Select Village</option>
+						<?php foreach ($villages as $village):
+						?>
+							<option value="<?php echo $village['id'];?>">
+								<?php echo $village['village'];?>
+							</option>
+						<?php
+						endforeach;?>
+                    </select>
+                </div>
+            </div>
+			<?php endfor;?>
+          
+            <div class="mt-2 border-t-1 bgc-secondary-l4 brc-secondary-l2 py-35 mx-n25 text-right">
+                <div class="offset-md-3 col-md-9 text-nowrap">
+                <button type="submit" class="btn btn-success"><span class="fa fa-check"></span> Save</button>
+                <button type="button" class="btn btn-warning"  ><i class="fa fa-times"></i> Cancel </button> 
+                </div>
+            </div>
+		</form>
+    </div>
+ </div>
+
+<script>
+	var isCidLoad = false;
+
+$(document).on('change', '.tr_cid', function () {
+	isCidLoad = false;
+    let cid = $(this).val();
+    var row = $(this).closest('.row');
+    var nameInput = row.find('.tr_name');
+    var dzongkhagSelect = row.find('.tr_dzongkhag');
+    var gewogSelect = row.find('.tr_gewog');
+    var villageSelect = row.find('.tr_village');
+
+
+    $.post(
+        "<?php echo $this->url('employee', ['action'=>'getciddtl']);?>",
+		{ cid: $(this).val() },
+        function(data){
+
+            // Fill name
+            nameInput.val(data.name).prop('readonly', true);
+
+            // Fill Dzongkhag
+            dzongkhagSelect.val(data.dzongkhag).trigger('change');
+			gewogSelect.val(data.gewog).trigger('change');
+            villageSelect.val(data.village).trigger('change');
+			isCidLoad = true;
+
+        },
+        'json'
+    );
+});
+
+$(document).on('change', '.tr_dzongkhag', function () {
+	if(isCidLoad) return;
+		var row = $(this).closest('.row');
+		var gewogSelect = row.find('.tr_gewog');
+	   // var villageSelect = row.find('.tr_village');
+	
+		$.post(
+			"<?php echo $this->url('employee', ['action' => 'getgewog']); ?>",
+			{ dzoId: $(this).val() },
+			function (data) {
+				gewogSelect.html(data.gewog);
+			  
+			},
+			'json'
+		);
+	});
+	$(document).on('change', '.tr_gewog', function () {
+		if(isCidLoad) return;
+		var row = $(this).closest('.row');
+		var villageselect = row.find('.tr_village');
+	   
+		$.post(
+			"<?php echo $this->url('employee', ['action' => 'getvillage']); ?>",
+			{ gewogId: $(this).val() },
+			function (data) {
+				villageselect.html(data.village);
+			},
+			'json'
+		);
+	});
+$(document).ready(function(){
+	$('.select2').select2({
+        width: '100%',
+        placeholder: 'Select an option',
+       
+    });
+	// Form validation setup
+	const fv = FormValidation.formValidation(document.getElementById('NomineeForm'), {
+		fields: {
+			cid: {
+				validators: {
+					remote: {
+						data: {
+							type:'cid',
+						},
+						message: 'This cid has been already Registered.',
+						method: 'POST',
+						url: "<?php echo $this->url('employee', array('action' => 'getvalidfield'));?>",
+					},
+					stringLength: {
+						min: 11,
+						max: 11,
+						message: 'The cid no. must be 11 digits.'
+					},
+				}
+			},
+			full_name: {
+				validators: {
+					notEmpty: {
+						message: 'Please provide Name.'
+					},
+				}
+			},
+			appointment: {
+				validators: {
+					callback: {
+						message: 'Select the appointment',
+						callback: function(input) {
+							return input.value !== '-1';
+						},
+					},
+				},
+			},
+			dzongkhag: {
+				validators: {
+					callback: {
+						message: 'Select the Dzongkhag',
+						callback: function(input) {
+							return input.value !== '-1';
+						},
+					},
+				},
+			},
+			gewog: {
+				validators: {
+					callback: {
+						message: 'Select the gewog',
+						callback: function(input) {
+							return input.value !== '';
+						},
+					},
+				},
+			},
+			village: {
+				validators: {
+					callback: {
+						message: 'Select the Village',
+						callback: function(input) {
+							return input.value !== '';
+						},
+					},
+				},
+			},
+		},
+		plugins: {
+			trigger: new FormValidation.plugins.Trigger(),
+			bootstrap5: new FormValidation.plugins.Bootstrap5({
+				rowSelector: '.mb-3',
+			}),
+			submitButton: new FormValidation.plugins.SubmitButton(),
+			defaultSubmit: new FormValidation.plugins.DefaultSubmit(),
+		},
+	}).on('core.element.validated', function (e) {
+		if (e.valid) {
+			$('div#'+ e.field.replace('[]','') +'_chosen').removeClass('is-invalid');
+			$('div#'+ e.field.replace('[]','') +'_chosen').addClass('is-valid');
+		} else {
+			$('div#'+ e.field.replace('[]','') +'_chosen').removeClass('is-valid');
+			$('div#'+ e.field.replace('[]','') +'_chosen').addClass('is-invalid');
+		}
+	});
+});
+</script>
+
+
+

@@ -1,0 +1,8 @@
+2026-02-27 10:42:46 API ERROR: [0] cURL error 6: Could not resolve host: datahub-apim.tech.gov.bt (see http://curl.haxx.se/libcurl/c/libcurl-errors.html)
+2026-02-27 11:46:47 API ERROR: [0] cURL error 6: Could not resolve host: datahub-apim.tech.gov.bt (see http://curl.haxx.se/libcurl/c/libcurl-errors.html)
+2026-02-27 11:49:58 API ERROR: [0] cURL error 6: Could not resolve host: datahub-apim.tech.gov.bt (see http://curl.haxx.se/libcurl/c/libcurl-errors.html)
+2026-02-28 04:21:29 API ERROR: [0] cURL error 6: Could not resolve host: datahub-apim.tech.gov.bt (see http://curl.haxx.se/libcurl/c/libcurl-errors.html)
+2026-02-28 04:26:08 API ERROR: [0] cURL error 6: Could not resolve host: datahub-apim.tech.gov.bt (see http://curl.haxx.se/libcurl/c/libcurl-errors.html)
+2026-02-28 04:27:26 API ERROR: [0] cURL error 6: Could not resolve host: datahub-apim.tech.gov.bt (see http://curl.haxx.se/libcurl/c/libcurl-errors.html)
+2026-02-28 04:45:31 API ERROR: [0] cURL error 6: Could not resolve host: datahub-apim.tech.gov.bt (see http://curl.haxx.se/libcurl/c/libcurl-errors.html)
+2026-02-28 04:49:08 API ERROR: [0] cURL error 6: Could not resolve host: datahub-apim.tech.gov.bt (see http://curl.haxx.se/libcurl/c/libcurl-errors.html)

@@ -1,0 +1,381 @@
+<?php
+/**
+ * View -- of Humanresource/EmployeeController/viewAction
+ */
+    $this->headTitle($this->title);   
+    foreach ($employee as $row):
+        extract($row);
+    endforeach; 
+    
+    // Fix: Get the category and status safely
+    $empTypeData = $this->category->get($type);
+    $empType = '';
+    if (!empty($empTypeData)) {
+        foreach ($empTypeData as $typeRow) {
+            $empType = $typeRow['emp_type'] ?? '';
+            break;
+        }
+    }
+    
+    $statusData = $this->status->get($status);
+    $sta = null;
+    if (!empty($statusData)) {
+        foreach ($statusData as $statusRow) {
+            $sta = $statusRow;
+            break;
+        }
+    }
+
+    $projectRoot = dirname(__DIR__, 5);
+    $photo = isset($photo) ? trim((string)$photo) : '';
+    $profilePhotoPath = $projectRoot . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'upload' . DIRECTORY_SEPARATOR . 'profile' . DIRECTORY_SEPARATOR . $photo;
+    $legacyPhotoPath = $projectRoot . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . 'user' . DIRECTORY_SEPARATOR . $photo;
+    $uploadedPhotoSrc = $this->basePath() . '/images/avatar2.jpg';
+    if ($photo !== '' && $photo !== '0' && file_exists($profilePhotoPath)) {
+        $uploadedPhotoSrc = $this->basePath() . '/upload/profile/' . $photo;
+    } elseif ($photo !== '' && $photo !== '0' && file_exists($legacyPhotoPath)) {
+        $uploadedPhotoSrc = $this->basePath() . '/uploads/user/' . $photo;
+    }
+
+    $cidPhotoSrc = 'https://www.citizenservices.gov.bt/BtImgWS/ImageServlet?type=PH&cidNo=' . urlencode((string)$cid);
+?>
+<?php echo $this->tabs_helper(array(511,512,514,515,517,523),$row['id']); ?>
+<div class="container mt-5">
+    <div class="row mb-4">
+        <div class="col-lg-4 ">
+            <div class="card">
+                <img class="editable img-responsive" alt="<?php echo $full_name; ?>" id="<?php echo $full_name; ?>" src="<?php echo $cidPhotoSrc; ?>" onerror="this.onerror=null;this.src='<?php echo $uploadedPhotoSrc; ?>';" />
+                <div class="card-body">
+                    <?php if($status!=2):?>
+                    <p class="card-text"><?php echo $this->button(3, $id, $system_user);?></p>
+                     <?php endif;?>
+                    <p class="card-text"><strong>Email Address:</strong> 
+                        <span class="profile-info-value">
+                            <span><?php echo !empty($email) ? $email : 'N/A';?></span>
+                        </span>
+                    </p>
+                    <p class="card-text"><strong>Contact Number:</strong> 
+                        <span class="profile-info-value">
+                            <span><?php echo !empty($mobile) ? $mobile : 'N/A';?></span>
+                        </span>
+                    </p>
+                </div>
+               <div class="card-body">
+                    <h6 class="card-title">
+                        <span class="middle">Documents</span>
+                    </h6>
+                    <table>
+                        <tr>
+                        <th>De-registration</th>
+                        <td><?php 
+                        $param = "412"."-".$row['id']; 
+                        $file_array = $this->attachment($param); 
+                        if( $file_array):
+                            foreach ($file_array as $attachment);?>
+                            &nbsp;<?= htmlspecialchars($attachment['description']); ?>, 
+                            <a href="<?= $this->url('upload', ['action'=>'render', 'id'=>$attachment['id']]); ?>" target="_blank"> 
+                                <span class="hidden-xs"><?= htmlspecialchars($attachment['file_name']); ?></span>
+                                &nbsp;<i class="blue ace-icon fa fa-download bigger-120"></i>
+                            </a>
+                      <?php endif;?>
+                        <br></td>
+                    </tr>
+                    <tr>
+                        <th>Tsenzin</th>
+                        <td><?php 
+                        $param = "413"."-".$row['id']; 
+                        $file_array = $this->attachment($param); 
+                        if( $file_array):
+                        foreach ($file_array as $attachment);?>
+                            &nbsp;<?= htmlspecialchars($attachment['description']); ?>, 
+                            <a href="<?= $this->url('upload', ['action'=>'render', 'id'=>$attachment['id']]); ?>" target="_blank"> 
+                                <span class="hidden-xs"><?= htmlspecialchars($attachment['file_name']); ?></span>
+                                &nbsp;<i class="blue ace-icon fa fa-download bigger-120"></i>
+                            </a>
+                            <?php endif;?>
+                          </td>
+                    </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-8 ">
+            <div class="card">
+                <div class="card-body">
+                    <div class="card-header">
+                        <h5 class="card-title">
+                            <div class="profile-info-row">
+                                <span class="profile-info-name"><strong> NAME: </strong></span><strong>
+                                <span class="middle"><?php echo $full_name; ?> </strong>(<?php echo $empType; ?>)</span>
+                                <?php if ($sta): ?>
+                                <span class="label <?php echo $sta['color'];?> arrowed-in-right " style="font-size:13px;border-radius:5px;">                    
+                                    &nbsp;&nbsp;<i class="ace-icon fa fa-circle smaller-80 align-middle"></i>
+                                    <?php echo $sta['status'];?>&nbsp;&nbsp;
+                                </span>
+                                <?php endif; ?>
+                            </div>
+                        </h5>
+                    </div>
+                    <p class="card-text"><span class="profile-info-value">
+                        <div class="profile-info-row">
+                            <span class="profile-info-dharma"><strong> Dharma Name: </strong></span>
+                            <span class="profile-info-value">
+                                <span><?php echo !empty($dharma_name) ? $dharma_name : 'N/A';?> </span>
+                            </span>
+                        </div> 
+                    </p>
+                    <p class="card-text"><span class="profile-info-value">
+                        <div class="profile-info-row">
+                            <span class="profile-info-name"><strong> MONK ID: </strong></span>
+                            <span class="profile-info-value">
+                                <span><?php echo $emp_id;?> </span>
+                            </span>
+                        </div> 
+                    </p>
+                    <p class="card-text"><span class="profile-info-value">
+                        <div class="profile-info-row">
+                            <span class="profile-info-name"><strong>CITIZEN ID : </strong></span>
+                            <span class="profile-info-value">
+                                <span> <?php echo $cid;?></span>
+                            </span>
+                        </div> 
+                    </p>
+                    <p class="card-text">
+                        <div class="profile-info-row">
+                            <span class="profile-info-name"><strong>GENDER : </strong></span>
+                            <span class="profile-info-value">
+                                <span><?php echo !empty($gender) ? $gender : 'N/A'; ?></span>
+                            </span>
+                        </div> 
+                    </p>
+                    <p class="card-text">
+                        <div class="profile-info-row">
+                            <span class="profile-info-name"><strong>DOB : </strong></span>
+                            <span class="profile-info-value">
+                                <span><?php echo !empty($dob) ? $dob : 'N/A';?></span>
+                            </span>
+                        </div> 
+                    </p>
+                    <p class="card-text">
+                        <div class="profile-info-row">
+                            <span class="profile-info-name"><strong>SEN Status : </strong></span>
+                            <span class="profile-info-value">
+                                <span>
+                                    <?php
+                                    $senValue = $sen ?? '';
+                                    
+                                    if ($senValue === 'yes' || $senValue === 1 || $senValue === '1') {
+                                        echo 'Yes';
+                                    } elseif ($senValue === 'no' || $senValue === 0 || $senValue === '0') {
+                                        echo 'No';
+                                    } else {
+                                        echo 'N/A';
+                                    }
+                                    ?>
+                                </span>
+                            </span>
+                        </div>
+                    </p>
+                    <p class="card-text">
+                        <div class="profile-info-row">
+                            <span class="profile-info-name"><strong>Position Title :</strong></span>
+                            <span class="profile-info-value">
+                                <span><?php echo $this->position->getColumn($position_title,'position_title');?></span>
+                            </span>
+                        </div>
+                    </p>
+                    <p class="card-text">
+                        <div class="profile-info-row">
+                            <span class="profile-info-name"><strong>EMAIL ADDRESS:</strong></span>
+                            <span class="profile-info-value">
+                                <span><?php echo !empty($email) ? $email : 'N/A';?></span>
+                            </span>
+                        </div>
+                    </p>
+                    <p class="card-text">
+                        <div class="profile-info-row">
+                            <span class="profile-info-name"><strong> CONTACT NUMBER:</strong></span>
+                            <span class="profile-info-value">
+                                <span> <?php echo !empty($mobile) ? $mobile : 'N/A'; ?></span>
+                            </span>
+                        </div>
+                    </p>
+                    <p class="card-text">
+                        <div class="profile-info-row">
+                            <span class="profile-info-name"><strong>HEIGHT / BLOOD GROUP :</strong></span>
+                            <span class="profile-info-value">
+                                <span><?php echo !empty($height) ? $height : 'N/A';?> / <?php echo !empty($blood_group) ? $blood_group : 'N/A'; ?></span>
+                            </span>
+                        </div>
+                    </p>
+                    <p class="card-text">
+                        <div class="profile-info-row">
+                            <span class="profile-info-name"><strong>NATIONALITY :</strong></span>
+                            <span class="profile-info-value">
+                                <span><?php echo !empty($nationality) ? $nationality : 'N/A';?></span>
+                            </span>
+                        </div>
+                    </p>
+                    <p class="card-text">
+                        <div class="profile-info-row">
+                            <span class="profile-info-name"><strong>PERMANENT ADDRESS :</strong></span>
+                            <span class="profile-info-value">
+                                <i class="fa fa-map-marker light-orange bigger-110"></i>
+                                <span><?php echo $this->village->getColumn($village,'village');?>,</span>
+                                <span><?php echo $this->gewog->getColumn($gewog,'block');?>,</span>
+                                <span><?php echo $this->dzongkhag->getColumn($dzongkhag,'district');?></span>
+                            </span>
+                        </div>
+                    </p>
+                    <p class="card-text">
+                        <div class="profile-info-row">
+                            <span class="profile-info-name"><strong>House No./THRAM No. : </strong></span>
+                            <span class="profile-info-value">
+                                <span><?php echo !empty($house_no) ? $house_no : 'N/A';?>/<?php echo !empty($thram_no) ? $thram_no : 'N/A';?></span>
+                            </span>
+                        </div>
+                    </p>
+                    <p class="card-text">
+                        <div class="profile-info-row">
+                            <span class="profile-info-name"><strong>CURRENT INSTITUTE :</strong></span>
+                            <span class="profile-info-value">
+                                <span><?php echo $this->locationObj->getColumn($location,'location');?></span>
+                            </span>
+                        </div>
+                    </p>
+                    <p class="card-text">
+                        <div class="profile-info-row">
+                            <span class="profile-info-name"><strong>Tsenzin</strong></span>
+                            <span class="profile-info-value">
+                                <span>
+                                    <?php
+                                    if (!empty($tsenzin)) {
+                                        echo $tsenzin;
+                                        if ($tsenzin === 'yes') {
+                                            echo '/' . (!empty($dratshang) ? $this->locationObj->getColumn($dratshang,'location') : 'N/A');
+                                            echo '/' . (!empty($tsenzin_year) ? $tsenzin_year : 'N/A');
+                                        }
+                                    } else {
+                                        echo 'N/A';
+                                    }
+                                    ?>
+                                </span>
+                            </span>
+                        </div>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header ">
+            <h6 class="card-title ">QUALIFICATIONS,TRAININGS & AWARDS</h6>
+        </div>
+        <div class="card-body">
+            <?php 
+            $i = 1;
+            $qualifications = $this->qualification->get(array('monk_id'=>$emp_id));
+            if (!empty($qualifications)):
+                ?>
+                <div class="card-header text-120 text-primary-d3">Qualifications</div>
+                <table id="datatable" class="d-style w-100 table text-dark-m1 text-95 border-y-1 brc-black-tp11 collapsed dtr-table">
+                    <thead class="sticky-nav text-primary-d1 text-uppercase text-100">
+                        <tr>
+                            <th>Sl.</th>
+                            <th>Course</th>
+                            <th>Institute</th>
+                            <th>location</th>
+                            <th>Country</th>
+                            <th>Completion Year</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach($qualifications as $qua): ?>
+                            <tr>
+                                <td><?php echo $i++;?></td>
+                                <td><?php echo $this->program->getColumn($qua['course'],'name'); ?></td>
+                                <td><?php echo $this->organization->getColumn($qua['organization'],'location'); ?></td>
+                                <td><?php echo $this->dzongkhag->getColumn($qua['location'],'district'); ?></td>
+                                <td><?php echo $this->country->getColumn($qua['country'],'name'); ?></td>
+                                <td><?php echo $qua['to_date'];?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            <?php endif; ?>
+        </div>
+        <div class="card-body ">
+            <?php 
+            $i = 1;
+            if (!empty($trainings)):
+                ?>
+                <p>Trainings Received</p>
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Sl.</th>
+                            <th>Name</th>
+                            <th>Country</th>
+                            <th>Location</th>
+                            <th>Fund</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach($trainings as $tr): ?>
+                            <tr>
+                                <td><?php echo $i++;?></td>
+                                <td><?php echo $tr['training_name'];?></td>
+                                <td><?php echo $tr['country'];?></td>
+                                <td><?php echo $tr['location'];?></td>
+                                <td><?php echo $tr['funding'];?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            <?php endif; ?>
+        </div>
+        <div class="card-body ">
+            <?php 
+            $i = 1;
+            if (!empty($award)):
+                ?>
+                <p>Awards Received</p>
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Sl.</th>
+                            <th>Paticular</th>
+                            <th>Award</th>
+                            <th>Date</th>
+                            <th>Authority</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach($award as $awa): ?>
+                            <tr>
+                                <td><?php echo $i++;?></td>
+                                <td><?php echo $awa['particular'];?></td>
+                                <td><?php echo $awa['award'];?></td>
+                                <td><?php echo $awa['award_date'];?></td>
+                                <td><?php echo $awa['authority'];?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            <?php endif; ?>
+        </div>
+    </div>
+</div>
+<!--for modal -->
+<div id="modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content"> </div>
+    </div>
+</div>
+<script type="text/javascript">
+    /*$('#print').genpdfprofile({
+        content: '#report-print',
+        src:"<?php echo $this->url('pdfxls', array('action' => 'pdf'));?>",
+        orentation:"P",//L =landscape, P = potrait
+    });*/
+</script>

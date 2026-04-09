@@ -1,0 +1,200 @@
+<?php
+$this->headTitle();
+?>
+
+
+    <!-- ================= MODAL HEADER ================= -->
+<div class="card">
+	<div class="card-header">
+		<h3 class="card-title text-125 text-orange-d4">
+			Add Payment
+		</h3>
+	</div>
+	<div class="card-body px-3 pb-1">
+	    <form id="NomineeForm" method="post" action="<?php echo $this->url('payment', ['action' => 'addpayment']); ?>" enctype="multipart/form-data">
+        <!-- ================= MODAL BODY ================= -->
+            <div class="row">
+            <div class="mb-3 col-lg-4">
+					<label for="date">Date</label> 
+					<small class="text-muted">*<span class="text-danger">This field is mandatory</span></small>
+					<div class="input-group">
+						<input class="form-control" type="date" placeholder="Select" id="date" name="date" value="" autocomplete="off" required/>
+					</div>
+				</div>
+               <div class="mb-3 col-lg-4">
+                    <label>Type</label>
+                    <select type="text" id="type" name="type" class="form-control select2" >
+                        <option value="">Select</option>
+                        <?php foreach($type as $types):?>
+                            <option value="<?php echo $types['id'];?>"><?php echo $types['type'];?></option>
+                        <?php endforeach;?>
+                    </select>
+                </div>
+                <div class="mb-3 col-lg-4">
+                    <label>Monk</label>
+                    <select type="text" id="monk" name="monk" class="form-control select2" >
+                        <option value="">Select</option>
+                    </select>
+                </div>
+            </div>
+                <!-- Nominee CID -->
+            <div class="row">
+                <div class="mb-3 col-lg-4 ">
+                    <label>Nominee</label>
+                    <select type="text" id="nominee" name="nominee" class="form-control select2" >
+                        <option value="">Select</option>
+                    </select>
+                </div>
+               <div class="mb-3 col-lg-4 ">
+                    <label>No of Year served</label>
+                    <input type="text" id="year"name="year" class="form-control"  >
+                </div>
+                <div class="mb-3  col-lg-4">
+                    <label>Amount</label>
+                    <input type="text" id="amount"name="amount" class="form-control"  readonly>
+                </div>
+				<div class="mb-3 col-lg-4">
+					<label for="uploadfile" class="form-label"> Upload File:</label>
+					<input type="file" class="form-control" name="uploadfile" id="uploadfile" required/>
+					<input type="hidden" id="filename" name="filename"></p>
+				</div>
+            </div>
+            <div class="mt-2 border-t-1 bgc-secondary-l4 brc-secondary-l2 py-35 mx-n25 text-right">
+                <div class="offset-md-3 col-md-9 text-nowrap">
+                <button type="submit" class="btn btn-success"><span class="fa fa-check"></span> Save</button>
+				<a class="btn btn-warning" onclick="javascript:history.back();"><span class="fa fa-times"></span> Cancel </a> 
+                </div>
+            </div>
+		</form>
+    </div>
+ </div>
+
+<script>
+$('document').ready(function(){
+	// type change handler
+	$('select#type').on('change',function(){
+		$.post(
+			"<?php echo $this->url('payment', array('action' => 'getmonk'));?>",
+			{
+				typeId: $(this).val(),
+			},
+			function(data){
+				$('select#monk').html(data.monk);
+				$('select#monk').trigger('chosen:updated');
+			},
+			'json'
+		);
+	});
+
+	// Gewog change handler
+	$('select#monk,#type').on('change',function(){
+		$.post(
+			"<?php echo $this->url('payment', array('action' => 'getnominee'));?>",
+			{
+				monk: $("#monk").val(),
+                type: $("#type").val(),
+			},
+			function(data){
+                console.log(data);
+				$('select#nominee').html(data.nominee);
+				$('select#nominee').trigger('chosen:updated');
+			},
+			'json'
+		);
+	});	
+    $('#year').on('input',function(){
+        console.log($(this).val());
+		$.post(
+			"<?php echo $this->url('payment', array('action' => 'getamount'));?>",
+			{
+				typeId: $('#type').val(),
+                year: $(this).val(),
+			},
+			function(data){
+                console.log(data);
+				$('#amount').val(data.amount);
+			},
+			'json'
+		);
+	});
+	$('.select2').select2({
+        width: '100%',
+        placeholder: 'Select an option',
+       
+    });
+	// Form validation setup
+	const fv = FormValidation.formValidation(document.getElementById('NomineeForm'), {
+		fields: {
+			date: {
+				validators: {
+					notEmpty: {
+						message: 'Please Select Date.'
+					},
+				}
+			},
+			type: {
+				validators: {
+					notEmpty: {
+						message: 'Please Select Type.'
+					},
+				}
+			},
+			monk: {
+				validators: {
+					notEmpty: {
+						message: 'Please Select Monk.'
+					},
+				}
+			},
+			nominee: {
+				validators: {
+					notEmpty: {
+						message: 'Select the nominee',
+					},
+				},
+			},
+			year: {
+				validators: {
+					notEmpty: {
+						message: 'Enter the no of year served',
+					},
+				},
+			},
+			amount: {
+				validators: {
+					notEmpty: {
+						message: 'Enter the Amount',
+					},
+				},
+			},
+			uploadfile: {
+				validators: {
+					notEmpty: {
+						message: 'Please Upload the File',
+					},
+				},
+			},
+			
+		},
+		plugins: {
+			trigger: new FormValidation.plugins.Trigger(),
+			bootstrap5: new FormValidation.plugins.Bootstrap5({
+				rowSelector: '.mb-3',
+			}),
+			submitButton: new FormValidation.plugins.SubmitButton(),
+			defaultSubmit: new FormValidation.plugins.DefaultSubmit(),
+		},
+	}).on('core.element.validated', function (e) {
+		if (e.valid) {
+			$('div#'+ e.field.replace('[]','') +'_chosen').removeClass('is-invalid');
+			$('div#'+ e.field.replace('[]','') +'_chosen').addClass('is-valid');
+		} else {
+			$('div#'+ e.field.replace('[]','') +'_chosen').removeClass('is-valid');
+			$('div#'+ e.field.replace('[]','') +'_chosen').addClass('is-invalid');
+		}
+	});
+});
+</script>
+
+
+

@@ -1,0 +1,34 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: mysql-init-user
+  namespace: dims
+spec:
+  template:
+    spec:
+      serviceAccountName: default
+      containers:
+      - name: mysql-init
+        image: mysql:8.0
+        command:
+          - /bin/sh
+          - -c
+          - |
+            mysql -h mysql-service -u root -p$MYSQL_ROOT_PASSWORD -e "
+            CREATE USER IF NOT EXISTS 'dims_app'@'%' IDENTIFIED BY '$DIMS_APP_PASSWORD';
+            GRANT ALL PRIVILEGES ON dims_db.* TO 'dims_app'@'%';
+            FLUSH PRIVILEGES;
+            "
+        env:
+        - name: MYSQL_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: dims-secrets
+              key: DB_PASSWORD
+        - name: DIMS_APP_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: dims-secrets
+              key: DB_PASSWORD
+      restartPolicy: Never
+  backoffLimit: 3

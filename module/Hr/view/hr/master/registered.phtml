@@ -1,0 +1,104 @@
+
+<?php
+ /**
+ * View -- of Hr/MasterController/regmonks
+ */
+ 	$this->headTitle($this->title);
+ ?>
+ <?php echo $this->tabs_helper(array(551,529,535,554,557)); ?>
+<div class="card">
+	<div class="card-header">
+		<div class="btn-group pull-right">
+			<?php echo $this->button(2);?>
+		</div>
+	</div>
+	<div class="table-responsive">
+	<table id="datatable" class="d-style w-100 table text-dark-m1 text-95 border-y-1 brc-black-tp11 collapsed dtr-table">
+                  <!-- add `collapsed` by default ... it will be removed by default -->
+                  <!-- thead with .sticky-nav -->
+         <thead class="sticky-nav text-primary-d1 text-uppercase text-100">
+                <tr>
+                    <th>#</th>
+                    <th>Total Registered Tsenzin</th>
+                    <th>Description</th>
+                   
+                    <th class="no-sort no-printpdf">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+        <?php $i = 1; foreach ($registeredMonks as $monk): ?>
+            <tr>
+                <td><?php echo $i++; ?></td>
+                <td><b><?php echo $this->escapeHtml($monk['total_registered_tsenzin']); ?></b></td>
+                <td><?php echo $this->escapeHtml($monk['description']); ?></td>
+                <!-- FIXED: Changed 'created' to 'created_at' -->
+               
+                <td>
+                <?php echo $this->button(1,$monk['id']);?>
+                </td>
+            </tr>
+        <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- For modal -->
+<div id="modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content"></div>
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    // Check if DataTable is already initialized
+    if (!$.fn.dataTable.isDataTable('#datatable')) {
+        var table = $('#datatable').DataTable({
+            "destroy": true,
+            "paging": true,
+            "lengthChange": true,
+            "searching": true,
+            "ordering": true,
+            "info": true,
+            "autoWidth": false,
+            "responsive": true,
+            "columnDefs": [
+                { 
+                    "orderable": false, 
+                    "targets": [0, 4]
+                }
+            ],
+            "order": [[1, 'asc']],
+            "language": {
+                "emptyTable": "No registered monks found",
+                "info": "Showing _START_ to _END_ of _TOTAL_ entries",
+                "infoEmpty": "Showing 0 to 0 of 0 entries",
+                "infoFiltered": "(filtered from _MAX_ total entries)",
+                "lengthMenu": "Show _MENU_ entries",
+                "loadingRecords": "Loading...",
+                "processing": "Processing...",
+                "search": "Search:",
+                "zeroRecords": "No matching records found",
+                "paginate": {
+                    "first": "First",
+                    "last": "Last",
+                    "next": "Next",
+                    "previous": "Previous"
+                }
+            }
+        });
+        
+        // Remove placeholder row if it exists
+        table.on('init', function() {
+            var data = table.rows().data();
+            if (data.count() === 1) {
+                var rowData = table.row(0).data();
+                if (rowData && rowData[1] === '-') {
+                    table.clear().draw();
+                }
+            }
+        });
+    }
+});
+</script>

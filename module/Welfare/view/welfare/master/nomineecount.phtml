@@ -1,0 +1,67 @@
+<?php
+$this->headTitle($this->title);
+?>
+<?php echo $this->tabs_helper(array(902,905,908,911)); ?>
+<div class="card">
+    <div class="card-header">
+        <div class="btn-group pull-right">
+            <?= $this->button(2); // Button to open Add Welfare modal ?>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table id="datatables" class="d-style w-100 table text-dark-m1 text-95 border-y-1 brc-black-tp11 collapsed dtr-table">
+            <thead class="sticky-nav text-primary-d1 text-uppercase text-100">
+                <tr>
+                    <th>#</th>
+                    <th>Count</th>
+                    <?php if($this->button(1)!=""): ?>
+                        <th class="no-sort no-printpdf">Action</th>
+                    <?php endif; ?>
+                </tr>
+            </thead>
+            <tbody>
+                <?php
+                $i = 1; 
+                foreach ($this->count as $w):
+                ?>
+                    <tr>
+                        <td><?= $i++; ?></td>
+                        <td><b><?= $w['count']; ?></b></td>
+                        <?php if($this->button(1)!=""): ?>
+                            <td><?= $this->button(1, $w['id']); ?></td>
+                        <?php endif; ?>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal -->
+<div id="modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="modalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content"></div> <!-- AJAX loads form here -->
+    </div>
+</div>
+
+<!-- Scripts -->
+<script>
+$(document).ready(function(){
+
+    // Initialize datatable
+    $('#datatables').DataTable({ paging: true });
+
+    // Load Add Welfare Form into modal
+    $('div.btn-group.pull-right').on('click', 'button, a', function(e){
+        e.preventDefault();
+        $('#modal .modal-content').load(
+            '<?= $this->url("nomineemaster", ["action" => "addwelfarescheme"]) ?>',
+            function(){
+                $('#modal').modal('show');
+            }
+        );
+    });
+
+});
+</script>

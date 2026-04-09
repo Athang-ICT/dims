@@ -1,0 +1,52 @@
+# Git
+.git
+.gitignore
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# IDE
+.idea
+.vscode
+*.code-workspace
+
+# Composer
+vendor/
+composer.lock
+
+# Data & Cache
+data/cache/*
+data/uploads/*
+!data/cache/.gitkeep
+!data/uploads/.gitkeep
+
+# Environment
+.env
+.env.local
+config/autoload/*.local.php
+config/development.config.php
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Vagrant
+Vagrantfile
+.vagrant
+
+# Documentation
+README.md
+CHANGELOG.md
+COPYRIGHT.md
+LICENSE.md
+PHP8_UPGRADE_GUIDE.md
+
+# Testing
+phpunit.xml.dist
+phpcs.xml
+tests/

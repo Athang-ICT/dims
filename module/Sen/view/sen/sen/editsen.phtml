@@ -1,0 +1,54 @@
+<?php
+$this->headTitle($this->title);
+?>
+<div class="card">
+	<div class="card-header">
+		<h3 class="card-title text-125 text-orange-d4">
+			Edit SEN Information of <?php echo $this->monkObj->getColumn($monk_id,'full_name');?>
+		</h3>
+	</div>
+	<div class="card-body px-3 pb-1">
+        <form method="post" action="<?php echo $this->url('sen', ['action'=>'editsen', 'id'=>$monk_id]); ?>">
+            <?php $i = 1; ?>
+            <?php foreach ($quesObj->getAll() as $question): 
+            $result=$resultSet->get(array('question'=>$question['id'],'monk_id'=>$monk_id));
+            foreach( $result as  $results);
+                ?>
+            	<div class="question-block" style="margin-bottom:20px; padding:10px; border-bottom:1px solid #ccc;">
+                    <div class="question-text" style="font-weight:bold; margin-bottom:10px;">
+						<?php echo $i.'. '.$question['question']; ?>
+                    </div>
+					<input type="hidden" name="question[]" value="<?php echo $question['id']; ?>">
+                    <input type="hidden" name="id[]" value="<?php echo $results['id']; ?>">
+							
+					<div class="radio-group" style="margin-left: 10px;">
+                    <?php foreach ($responses as $response): 
+                         $response_id=(!empty($result))?  $results['response']:0;
+                        // print_r($response);exit;?>
+                            <div class="radio-inline" style="margin-right: 20px;">
+                                <label>
+                                <input type="radio" name="response[<?php echo $question['id']; ?>]" value="<?php echo $response['id']; ?>" <?php echo ($response['id']==$response_id)?'checked':'';?>>
+                                            <?php echo $response['response']; ?>
+                                        
+                                </label>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            <?php $i++;endforeach; ?>
+            <div class="mt-2 border-t-1 bgc-secondary-l4 brc-secondary-l2 py-35 mx-n25 text-right">
+                <div class="offset-md-3 col-md-9 text-nowrap">
+                <button type="submit" class="btn btn-success"><span class="fa fa-check"></span> Save</button>
+                        <a class="btn btn-warning" onclick="javascript:history.back();"><span class="fa fa-times"></span> Cancel </a> 
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+$(document).ready(function(){
+    $('#dataTable').DataTable({
+        "paging": true
+    });
+});
+</script>

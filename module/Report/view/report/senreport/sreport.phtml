@@ -1,0 +1,133 @@
+<?php
+/**
+ * 
+ * View -- of Hr/EmployeeController/indexAction
+ * 
+ */
+	$this->headTitle($this->title);
+?>
+<?php echo $this->tabs_helper(array(954)); ?>
+<div class="card">
+    <div class="card-header">
+        <div class="col-12">
+            <div class="card dcard">
+                <div class="card-body px-1 px-md-3">
+                    <form method="post" id="form" name="form">   
+                        <div class="row">
+                            <div class="form-group col-lg-3                           ">  
+                                <label for="location" class="control-label">Organization</label>
+                                <select name="location" id="location" class="form-control select2" data-placeholder="Select">
+                                    <option value="-1">All</option>
+                                    <?php foreach($location as $loc): ?>
+                                        <option value="<?php echo $loc['id']; ?>" <?php echo ($loc['id'] == $data['location'] ? 'selected' : ''); ?>>
+                                            <?php echo $loc['location']; ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                                <div class="form-group col-lg-2">  
+                                <label for="qualification" class="control-label">Qualification</label>
+                                <select name="qualification" id="qualification" class="form-control select2" data-placeholder="Select">
+                                    <option value="-1">All</option>
+                                    <?php foreach($qualification as $qual): ?>
+                                        <option value="<?php echo $qual['id']; ?>" <?php echo ($qual['id'] == $data['qualification'] ? 'selected' : ''); ?>>
+                                            <?php echo $qual['name']; ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="form-group col-lg-2">
+                                <label for="start_dob">Start DoB</label> 
+                                <div class="input-group">
+                                    <input class="form-control" type="date" id="start_dob" name="start_dob" value="<?php echo !empty($data['start_dob']) ? $data['start_dob'] : ''; ?>" autocomplete="off" />
+
+                                </div>
+                            </div>
+                            <div class="form-group col-lg-2">
+                                <label for="end_dob">End DoB</label> 
+                                <div class="input-group">
+                                    <input class="form-control" type="date" id="end_dob" name="end_dob" value="<?php echo !empty($data['end_dob']) ? $data['end_dob'] : ''; ?>" autocomplete="off" />
+
+                                </div>
+                            </div>
+                            <div class="form-group col-lg-1">  
+                                <label for="tsenzin" class="control-label">Tsenzin</label>
+                                <select name="tsenzin" id="tsenzin" class="form-control" data-placeholder="Select">
+                                    <option value="-1">All</option>
+                                    <?php 
+                                        $selected1 = ($data['tsenzin'] == 'yes') ? 'selected' : '';
+                                        $selected2 = ($data['tsenzin'] == 'no') ? 'selected' : '';
+                                    ?>
+                                    <option value="yes" <?php echo $selected1; ?> >Yes</option> 
+                                    <option value="no" <?php echo $selected2; ?>>No</option>
+                                </select>
+                            </div>
+                
+                            <div class="form-group col-lg-2"><br>
+                                <button type="submit" class="btn btn-sm btn-success"><i class="fa fa-gear"></i> Generate </button>
+                            </div>
+                        </div>	
+                    </form>
+				</div>
+			</div>
+		</div>
+	</div>
+<div>
+<div class="table-responsive">
+    <table id="datatable" class="d-style w-100 table text-dark-m1 text-95 border-y-1 brc-black-tp11 collapsed dtr-table">
+         <thead class="sticky-nav text-primary-d1 text-uppercase text-100">
+             <tr>
+                <th >#</th>
+                <th>Name</th>    
+                <th>Organization</th>
+                <th>Qualification</th> 
+                <th>Age</th> 
+                <th>Tsenzin</th>  
+                <?php foreach($question as $q):?>
+                    <th><?php echo $q['question'];?></th>
+                <?php endforeach;?>
+             </tr>
+		</thead>
+		<tbody>
+        <?php 
+         //  echo '<pre>';print_r($monklist);
+                $i = 1;
+                foreach ($monklist as $row):
+                    $dob = new DateTime($row['dob']);
+                    $today = new DateTime();
+                    $age = $today->diff($dob)->y; 
+                ?>
+                <tr>
+                    <td><?php echo $i++; ?></td>    
+                    <td><?php echo $row['full_name']; ?></td>  
+                    <td><?php echo $this->locationObj->getColumn($row['location'],'location'); ?></td>    
+                   <td><?php echo !empty($row['class']) ? $row['program'] : 'N/A'; ?></td> 
+                    <td><?php echo $age; ?></td>
+                    <td><?php echo $row['tsenzin']; ?></td>
+                    <?php foreach($question as $q):?>
+                    <th><?php $sens=$this->senObj->get(array('monk_id'=>$row['id'],'question'=>$q['id']));
+                    if(!empty($sens)){
+                        foreach($sens as $sen);
+                          echo $this->responseObj->getColumn($sen['response'],'response');
+                    }
+                    else{
+                        echo 'Nill';
+                    }
+                  ?></th>
+                <?php endforeach;?>
+                </tr>
+            <?php endforeach; ?>
+		</tbody>
+	</table>
+	</div>
+</div>
+<script>
+	$(document).ready(function() {
+    $('.select2').select2({
+        width: '100%', 
+        placeholder: 'Select an option', 
+       // allowClear: true  
+    });
+});
+</script>
+

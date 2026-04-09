@@ -1,0 +1,37 @@
+<?php
+/**
+ * View -- of Hr/MasterController/editregmonks
+ */
+$this->headTitle($this->title);
+	foreach ($registeredMonks as $row);
+?>
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0">Edit Registered Tsenzin</h5>
+    </div>
+    <div class="card-body">
+        <form method="post" action="<?php echo $this->url('master', ['action' => 'editregistered', 'id' => $row['id']]); ?>" autocomplete="off">
+            <input type="hidden" name="id" value="<?php echo $row['id']; ?>">
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Total Registered Tsenzin <span class="text-danger">*</span></label>
+                   <input type="text" class="form-control" name="total_registered_tsenzin" id="registered_tsenzin" value="<?php echo $this->escapeHtml($row['total_registered_tsenzin']); ?>" required>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-8">
+                    <label class="form-label">Description</label>
+                    <textarea name="description" class="form-control" rows="4"><?php echo $this->escapeHtml($row['description']); ?></textarea>
+                </div>
+            </div>
+
+            <div class="text-end">
+                <button type="submit" class="btn btn-success">
+                    <i class="fa fa-save"></i> Update
+                </button>
+                <a href="<?php echo $this->url('master', ['action' => 'registered']); ?>" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

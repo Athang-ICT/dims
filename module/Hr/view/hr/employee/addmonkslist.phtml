@@ -1,0 +1,97 @@
+<?php $this->headTitle($this->title); ?>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title text-125 text-orange-d4">
+            <?= $this->escapeHtml($this->title) ?>
+        </h3>
+    </div>
+
+    <div class="card-body px-3 pb-1">
+        <?php if (!empty($this->data)): ?>
+            <div class="row mb-4">
+                <div class="col-lg-6">
+                    <p><strong>Full Name:</strong> <?= $this->escapeHtml($this->data['full_name'] ?? 'N/A') ?></p>
+                </div>
+                <div class="col-lg-6">
+                    <p><strong>CID:</strong> <?= $this->escapeHtml($this->data['cid'] ?? 'N/A') ?></p>
+                </div>
+            </div>
+
+            <form id="monkForm"
+                  method="post"
+                  action="<?= $this->url('waitinglist', ['action' => 'addmonkslist', 'id' => $this->data['id']]) ?>"
+                  enctype="multipart/form-data">
+
+                <!-- Current Institute Display -->
+                <div class="profile-info-row mb-3">
+                    <span class="profile-info-name"><strong>CURRENT INSTITUTE: </strong></span>
+                    <span class="profile-info-value">
+                        <span>
+                            <?php 
+                            // Get location name safely
+                            $locationName = 'N/A';
+                            if (isset($this->location) && $this->locationObj) {
+                                try {
+                                    $locationName = $this->locationObj->getColumn($this->location, 'location') ?? 'N/A';
+                                } catch (Exception $e) {
+                                    $locationName = 'N/A';
+                                }
+                            }
+                            echo $this->escapeHtml($locationName);
+                            ?>
+                        </span>
+                    </span>
+                </div>
+
+                <h3 class="card-title text-115 text-orange-d4 mb-3 mt-4">Document Upload</h3>
+                <hr color="orange">
+
+                <div class="mb-3">
+                    <label class="form-label">
+                        Attach Document
+                        <small class="text-muted">(Optional)</small>
+                    </label>
+                    <input type="file"
+                           name="file"
+                           class="form-control"
+                           accept=".pdf,.jpg,.jpeg,.png">
+                    <small class="text-muted">Accepted formats: PDF, JPG, JPEG, PNG (Optional)</small>
+                </div>
+
+                <?php if (!empty($this->data['document_path'])): ?>
+                    <div class="alert alert-info">
+                        <strong>Current File:</strong> <?= $this->escapeHtml($this->data['document_path']) ?>
+                    </div>
+                <?php endif; ?>
+
+                <div class="text-right">
+                    <button type="submit" class="btn btn-success" id="submitBtn">
+                        Register Monk
+                    </button>
+                    <a href="<?= $this->url('waitinglist', ['action' => 'viewmonkswaitinglist']) ?>" class="btn btn-warning">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+        <?php else: ?>
+            <div class="alert alert-warning">
+                No employee data found. Please go back and select a valid employee.
+            </div>
+            <a href="<?= $this->url('waitinglist', ['action' => 'viewmonkswaitinglist']) ?>" class="btn btn-primary">
+                Back to Waiting List
+            </a>
+        <?php endif; ?>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Form submission handling
+    document.getElementById('monkForm').addEventListener('submit', function(e) {
+        // You can add validation here if needed
+        return true;
+    });
+});
+</script>

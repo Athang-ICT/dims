@@ -1,0 +1,82 @@
+<?php
+/**
+ * View -- of Administration/MasterController/addbank
+ * chophel@athang.com
+ */
+$this->headTitle($this->title);
+?>
+<form id="form" method="post" action="<?php echo $this->url('classroom', array('action' => 'update','id'=>$id)); ?>" enctype="multipart/form-data">
+	<div class="modal-header">
+		<h5 class="modal-title"><i class="ace-icon fa fa-plus-square-o"></i> <?php echo $this->title;?></h5>
+		<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+			<span aria-hidden="true">&times;</span>
+		</button>
+	</div>  <!-- /modal-header -->
+	<div class="modal-body"> 
+		<div class="panel panel-default">
+			<div class="panel-body">  
+				<div class="row">
+					<div class="col-lg-12">
+						<div class="form-group"> 
+							<label class="control-label">Result</label><br>
+								<label class="radio-inline">
+									<input type="radio" name="result" id="result" value="1"> Pass
+								</label>
+								<label class="radio-inline">
+									<input type="radio" name="result" id="result" value="0"> Fail
+								</label>
+							</div>
+    					</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+    <div class="modal-footer">
+		<button type="submit" class="btn btn-success"><i class="ace-icon fa fa-check"></i>Save</button>
+        <button type="button" class="btn btn-warning" data-dismiss="modal"><i class="ace-icon fa fa-times"></i>Cancel</button> 
+    </div>
+</form>
+<script>
+$('document').ready(function(){
+	const fv = FormValidation.formValidation(document.getElementById('form'), {
+		fields: {
+			status: {
+				validators: {
+					notEmpty: {
+						message: 'Please select status.'
+					}
+				}
+			},
+			
+		},
+		plugins: {
+			trigger: new FormValidation.plugins.Trigger(),
+			bootstrap3: new FormValidation.plugins.Bootstrap3(),
+			submitButton: new FormValidation.plugins.SubmitButton(),
+			defaultSubmit: new FormValidation.plugins.DefaultSubmit(),
+		},
+	}).on('core.element.validated', function (e) {
+		if (e.valid) {
+			$('div#'+ e.field.replace('[]','') +'_chosen').removeClass('is-invalid');
+			$('div#'+ e.field.replace('[]','') +'_chosen').addClass('is-valid');
+		} else {
+			$('div#'+ e.field.replace('[]','') +'_chosen').removeClass('is-valid');
+			$('div#'+ e.field.replace('[]','') +'_chosen').addClass('is-invalid');
+		}
+	});
+
+	$('form select').chosen().change(function () {
+		fv.revalidateField($(this).attr('name'));
+	});
+});
+</script>
+
+<style>
+#psecurity_date_warning {
+    color: #d9534f; /* Red */
+    font-size: 12px;
+    margin-top: 5px;
+}
+</style>

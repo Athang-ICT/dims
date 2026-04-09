@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NDI Webhook Response Viewer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Consolas', 'Monaco', monospace;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: #4ec9b0;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #858585;
+            margin-bottom: 30px;
+        }
+        
+        .controls {
+            background: #252526;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            background: #0e639c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: inherit;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        
+        button:hover {
+            background: #1177bb;
+        }
+        
+        .log-viewer {
+            background: #252526;
+            border: 1px solid #3c3c3c;
+            border-radius: 8px;
+            padding: 20px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        .log-entry {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #1e1e1e;
+            border-left: 3px solid #4ec9b0;
+            border-radius: 4px;
+        }
+        
+        .log-entry.error {
+            border-left-color: #f48771;
+        }
+        
+        .log-entry.warning {
+            border-left-color: #dcdcaa;
+        }
+        
+        .log-timestamp {
+            color: #858585;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+        
+        .log-type {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        
+        .type-proof-result {
+            background: #4ec9b0;
+            color: #1e1e1e;
+        }
+        
+        .type-proof-rejected {
+            background: #f48771;
+            color: #1e1e1e;
+        }
+        
+        .type-credential-accepted {
+            background: #4ec9b0;
+            color: #1e1e1e;
+        }
+        
+        .type-credential-rejected {
+            background: #f48771;
+            color: #1e1e1e;
+        }
+        
+        .type-relationship {
+            background: #569cd6;
+            color: #1e1e1e;
+        }
+        
+        .log-content {
+            background: #2d2d2d;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+        
+        .json-key {
+            color: #9cdcfe;
+        }
+        
+        .json-string {
+            color: #ce9178;
+        }
+        
+        .json-number {
+            color: #b5cea8;
+        }
+        
+        .json-boolean {
+            color: #569cd6;
+        }
+        
+        pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #858585;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: #252526;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 3px solid #4ec9b0;
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #4ec9b0;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #858585;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📡 NDI Webhook Response Viewer</h1>
+        <p class="subtitle">Real-time monitoring of NDI webhook responses</p>
+        
+        <div class="stats" id="stats">
+            <div class="stat-card">
+                <div class="stat-value" id="total-count">0</div>
+                <div class="stat-label">Total Responses</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="proof-count">0</div>
+                <div class="stat-label">Proof Requests</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="credential-count">0</div>
+                <div class="stat-label">Credentials</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="relationship-count">0</div>
+                <div class="stat-label">Relationships</div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button onclick="loadLogs()">🔄 Refresh Logs</button>
+            <button onclick="clearDisplay()">🗑️ Clear Display</button>
+            <button onclick="toggleAutoRefresh()">⏱️ Auto-Refresh: <span id="auto-status">OFF</span></button>
+        </div>
+        
+        <div class="log-viewer" id="log-viewer">
+            <div class="empty-state">
+                No webhook responses yet. Click "Refresh Logs" to check for new responses.
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let autoRefreshInterval = null;
+        let webhookResponses = [];
+        let stats = {
+            total: 0,
+            proof: 0,
+            credential: 0,
+            relationship: 0
+        };
+        
+        // Simulated log loading (replace with actual API call to fetch logs)
+        function loadLogs() {
+            // In production, this would fetch from your backend API
+            // For now, we'll simulate with localStorage
+            const savedResponses = localStorage.getItem('ndi_webhook_responses');
+            if (savedResponses) {
+                webhookResponses = JSON.parse(savedResponses);
+                displayLogs();
+                updateStats();
+            } else {
+                document.getElementById('log-viewer').innerHTML = `
+                    <div class="empty-state">
+                        No webhook responses found.<br><br>
+                        Webhook responses will appear here after users interact with NDI Wallet.<br>
+                        Make sure your webhook endpoint is configured and receiving requests.
+                    </div>
+                `;
+            }
+        }
+        
+        function displayLogs() {
+            const viewer = document.getElementById('log-viewer');
+            
+            if (webhookResponses.length === 0) {
+                viewer.innerHTML = `
+                    <div class="empty-state">
+                        No webhook responses yet.
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            webhookResponses.reverse().forEach((response, index) => {
+                const typeClass = getTypeClass(response.type);
+                const typeLabel = getTypeLabel(response.type);
+                
+                html += `
+                    <div class="log-entry">
+                        <div class="log-timestamp">${response.timestamp || new Date().toISOString()}</div>
+                        <span class="log-type ${typeClass}">${typeLabel}</span>
+                        <div class="log-content">
+                            <pre>${syntaxHighlight(JSON.stringify(response.data, null, 2))}</pre>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            viewer.innerHTML = html;
+        }
+        
+        function getTypeClass(type) {
+            if (type.includes('proof')) return type.includes('rejected') ? 'type-proof-rejected' : 'type-proof-result';
+            if (type.includes('credential')) return type.includes('rejected') ? 'type-credential-rejected' : 'type-credential-accepted';
+            if (type.includes('relationship')) return 'type-relationship';
+            return '';
+        }
+        
+        function getTypeLabel(type) {
+            const labels = {
+                'present-proof/presentation-result': '✓ Proof Validated',
+                'present-proof/rejected': '✗ Proof Rejected',
+                'issue-credential/accepted': '✓ Credential Accepted',
+                'issue-credential/rejected': '✗ Credential Rejected',
+                'relationship-status/accepted': '🔗 New Relationship',
+                'relationship-status/reused': '🔗 Relationship Reused'
+            };
+            return labels[type] || type;
+        }
+        
+        function syntaxHighlight(json) {
+            json = json.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return json.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function (match) {
+                var cls = 'json-number';
+                if (/^"/.test(match)) {
+                    if (/:$/.test(match)) {
+                        cls = 'json-key';
+                    } else {
+                        cls = 'json-string';
+                    }
+                } else if (/true|false/.test(match)) {
+                    cls = 'json-boolean';
+                }
+                return '<span class="' + cls + '">' + match + '</span>';
+            });
+        }
+        
+        function updateStats() {
+            stats = {
+                total: webhookResponses.length,
+                proof: webhookResponses.filter(r => r.type.includes('proof')).length,
+                credential: webhookResponses.filter(r => r.type.includes('credential')).length,
+                relationship: webhookResponses.filter(r => r.type.includes('relationship')).length
+            };
+            
+            document.getElementById('total-count').textContent = stats.total;
+            document.getElementById('proof-count').textContent = stats.proof;
+            document.getElementById('credential-count').textContent = stats.credential;
+            document.getElementById('relationship-count').textContent = stats.relationship;
+        }
+        
+        function clearDisplay() {
+            if (confirm('Clear all webhook responses from display?')) {
+                webhookResponses = [];
+                localStorage.removeItem('ndi_webhook_responses');
+                loadLogs();
+                updateStats();
+            }
+        }
+        
+        function toggleAutoRefresh() {
+            if (autoRefreshInterval) {
+                clearInterval(autoRefreshInterval);
+                autoRefreshInterval = null;
+                document.getElementById('auto-status').textContent = 'OFF';
+            } else {
+                autoRefreshInterval = setInterval(loadLogs, 3000);
+                document.getElementById('auto-status').textContent = 'ON (3s)';
+                loadLogs();
+            }
+        }
+        
+        // Example: Add sample response for testing
+        function addSampleResponse() {
+            const samples = [
+                {
+                    type: 'present-proof/presentation-result',
+                    timestamp: new Date().toISOString(),
+                    data: {
+                        type: 'present-proof/presentation-result',
+                        verification_result: 'ProofValidated',
+                        requested_presentation: {
+                            revealed_attrs: {
+                                'ID Number': [{ value: '1234', identifier_index: 0 }],
+                                'Full Name': [{ value: 'Dorji Sonam', identifier_index: 1 }]
+                            }
+                        },
+                        relationship_did: 'b3ae21f9-eaa9-46bf-bd8f-617a4522fed5',
+                        thid: '99ed65da-ff61-48d9-a7fe-f25cc54e3ec0'
+                    }
+                },
+                {
+                    type: 'issue-credential/accepted',
+                    timestamp: new Date().toISOString(),
+                    data: {
+                        type: 'issue-credential/accepted',
+                        thid: '4e9d9ff1-0183-4cd8-92d2-1b77e55a3337'
+                    }
+                }
+            ];
+            
+            const sample = samples[Math.floor(Math.random() * samples.length)];
+            webhookResponses.push(sample);
+            localStorage.setItem('ndi_webhook_responses', JSON.stringify(webhookResponses));
+            loadLogs();
+            updateStats();
+        }
+        
+        // Load on page load
+        loadLogs();
+    </script>
+</body>
+</html>

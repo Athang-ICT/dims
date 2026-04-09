@@ -1,0 +1,95 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dims-app
+  namespace: dims
+  labels:
+    app: dims
+    environment: staging
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dims
+  template:
+    metadata:
+      labels:
+        app: dims
+    spec:
+      imagePullSecrets:
+      - name: dims-dockerhub
+      containers:
+      - name: dims-app
+        image: singyeplethy/dims:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 80
+          name: http
+        env:
+        - name: APP_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: dims-config
+              key: APP_ENV
+        - name: DB_DSN
+          value: "mysql:host=mysql-service;port=3306;dbname=dims_db"
+        - name: DB_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: dims-config
+              key: DB_HOST
+        - name: DB_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: dims-config
+              key: DB_PORT
+        - name: DB_NAME
+          valueFrom:
+            configMapKeyRef:
+              name: dims-config
+              key: DB_NAME
+        - name: DB_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: dims-secrets
+              key: DB_USERNAME
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: dims-secrets
+              key: DB_PASSWORD
+        volumeMounts:
+        - name: uploads
+          mountPath: /var/www/data/uploads
+        - name: cache
+          mountPath: /var/www/data/cache
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "1Gi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 80
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 80
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+      volumes:
+      - name: uploads
+        persistentVolumeClaim:
+          claimName: dims-uploads-pvc
+      - name: cache
+        persistentVolumeClaim:
+          claimName: dims-cache-pvc

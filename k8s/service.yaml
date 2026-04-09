@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: dims-service
+  namespace: dims
+  labels:
+    app: dims
+spec:
+  type: LoadBalancer
+  selector:
+    app: dims
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+      name: http
+  sessionAffinity: ClientIP

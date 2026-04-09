@@ -1,0 +1,148 @@
+2026-02-27 10:42:13 => ===== SCRIPT STARTED =====
+2026-02-27 10:42:13 => REQUEST METHOD: POST
+2026-02-27 10:42:13 => POST DATA: {"cid":"11508000533"}
+2026-02-27 10:42:13 => Requesting OAuth Token
+2026-02-27 10:42:13 => Token URL: https://sso.tech.gov.bt/oauth2/token
+2026-02-27 10:42:21 => Token Raw Response: {"access_token":"2498bce9-b2db-3f86-8923-9a1382078852","token_type":"Bearer","expires_in":998}
+2026-02-27 10:42:21 => Access Token Received: 2498bce9-b2db-3f86-8923-9a1382078852
+2026-02-27 10:42:30 => DNS Resolve Result: datahub-apim.tech.gov.bt
+2026-02-27 10:42:38 => HOST CONNECTION ERROR: Could not resolve host: datahub-apim.tech.gov.bt
+2026-02-27 10:42:38 => Preparing Swagger Client
+2026-02-27 10:42:38 => CID RECEIVED: 11508000533
+2026-02-27 10:42:38 => Calling DCRC API...
+2026-02-27 10:42:46 => EXCEPTION OCCURRED
+2026-02-27 10:42:46 => MESSAGE: [0] cURL error 6: Could not resolve host: datahub-apim.tech.gov.bt (see http://curl.haxx.se/libcurl/c/libcurl-errors.html)
+2026-02-27 10:42:46 => TRACE: #0 /var/www/censusapi.dratshang.org/final_DCRC_API/citizenAPI/SwaggerClient-php/lib/Api/DefaultApi.php(101): Swagger\Client\Api\DefaultApi->allcitizendetailsCidGetWithHttpInfo()
+#1 /var/www/censusapi.dratshang.org/final_DCRC_API/citizenAPI/index.php(164): Swagger\Client\Api\DefaultApi->allcitizendetailsCidGet()
+#2 {main}
+2026-02-27 11:46:14 => ===== SCRIPT STARTED =====
+2026-02-27 11:46:14 => REQUEST METHOD: POST
+2026-02-27 11:46:14 => POST DATA: {"cid":"11508000533"}
+2026-02-27 11:46:14 => Requesting OAuth Token
+2026-02-27 11:46:14 => Token URL: https://sso.tech.gov.bt/oauth2/token
+2026-02-27 11:46:22 => Token Raw Response: {"access_token":"323f458c-81b9-36a3-ab34-d3521d08f84c","token_type":"Bearer","expires_in":760}
+2026-02-27 11:46:22 => Access Token Received: 323f458c-81b9-36a3-ab34-d3521d08f84c
+2026-02-27 11:46:30 => DNS Resolve Result: datahub-apim.tech.gov.bt
+2026-02-27 11:46:39 => HOST CONNECTION ERROR: Could not resolve host: datahub-apim.tech.gov.bt
+2026-02-27 11:46:39 => Preparing Swagger Client
+2026-02-27 11:46:39 => CID RECEIVED: 11508000533
+2026-02-27 11:46:39 => Calling DCRC API...
+2026-02-27 11:46:47 => EXCEPTION OCCURRED
+2026-02-27 11:46:47 => MESSAGE: [0] cURL error 6: Could not resolve host: datahub-apim.tech.gov.bt (see http://curl.haxx.se/libcurl/c/libcurl-errors.html)
+2026-02-27 11:46:47 => TRACE: #0 /var/www/censusapi.dratshang.org/final_DCRC_API/citizenAPI/SwaggerClient-php/lib/Api/DefaultApi.php(101): Swagger\Client\Api\DefaultApi->allcitizendetailsCidGetWithHttpInfo()
+#1 /var/www/censusapi.dratshang.org/final_DCRC_API/citizenAPI/index.php(164): Swagger\Client\Api\DefaultApi->allcitizendetailsCidGet()
+#2 {main}
+2026-02-27 11:49:26 => ===== SCRIPT STARTED =====
+2026-02-27 11:49:26 => REQUEST METHOD: POST
+2026-02-27 11:49:26 => POST DATA: {"cid":"11508000533"}
+2026-02-27 11:49:26 => Requesting OAuth Token
+2026-02-27 11:49:26 => Token URL: https://sso.tech.gov.bt/oauth2/token
+2026-02-27 11:49:34 => Token Raw Response: {"access_token":"323f458c-81b9-36a3-ab34-d3521d08f84c","token_type":"Bearer","expires_in":568}
+2026-02-27 11:49:34 => Access Token Received: 323f458c-81b9-36a3-ab34-d3521d08f84c
+2026-02-27 11:49:42 => DNS Resolve Result: datahub-apim.tech.gov.bt
+2026-02-27 11:49:50 => HOST CONNECTION ERROR: Could not resolve host: datahub-apim.tech.gov.bt
+2026-02-27 11:49:50 => Preparing Swagger Client
+2026-02-27 11:49:50 => CID RECEIVED: 11508000533
+2026-02-27 11:49:50 => Calling DCRC API...
+2026-02-27 11:49:58 => EXCEPTION OCCURRED
+2026-02-27 11:49:58 => MESSAGE: [0] cURL error 6: Could not resolve host: datahub-apim.tech.gov.bt (see http://curl.haxx.se/libcurl/c/libcurl-errors.html)
+2026-02-27 11:49:58 => TRACE: #0 /var/www/censusapi.dratshang.org/final_DCRC_API/citizenAPI/SwaggerClient-php/lib/Api/DefaultApi.php(101): Swagger\Client\Api\DefaultApi->allcitizendetailsCidGetWithHttpInfo()
+#1 /var/www/censusapi.dratshang.org/final_DCRC_API/citizenAPI/index.php(164): Swagger\Client\Api\DefaultApi->allcitizendetailsCidGet()
+#2 {main}
+2026-02-28 04:20:57 => ===== SCRIPT STARTED =====
+2026-02-28 04:20:57 => REQUEST METHOD: POST
+2026-02-28 04:20:57 => POST DATA: {"cid":"11508000533"}
+2026-02-28 04:20:57 => Requesting OAuth Token
+2026-02-28 04:20:57 => Token URL: https://sso.tech.gov.bt/oauth2/token
+2026-02-28 04:21:05 => Token Raw Response: {"access_token":"c876f29f-a491-3172-ae0e-64e2f93e5a24","token_type":"Bearer","expires_in":3622}
+2026-02-28 04:21:05 => Access Token Received: c876f29f-a491-3172-ae0e-64e2f93e5a24
+2026-02-28 04:21:13 => DNS Resolve Result: datahub-apim.tech.gov.bt
+2026-02-28 04:21:21 => HOST CONNECTION ERROR: Could not resolve host: datahub-apim.tech.gov.bt
+2026-02-28 04:21:21 => Preparing Swagger Client
+2026-02-28 04:21:21 => CID RECEIVED: 11508000533
+2026-02-28 04:21:21 => Calling DCRC API...
+2026-02-28 04:21:29 => EXCEPTION OCCURRED
+2026-02-28 04:21:29 => MESSAGE: [0] cURL error 6: Could not resolve host: datahub-apim.tech.gov.bt (see http://curl.haxx.se/libcurl/c/libcurl-errors.html)
+2026-02-28 04:21:29 => TRACE: #0 /var/www/censusapi.dratshang.org/final_DCRC_API/citizenAPI/SwaggerClient-php/lib/Api/DefaultApi.php(101): Swagger\Client\Api\DefaultApi->allcitizendetailsCidGetWithHttpInfo()
+#1 /var/www/censusapi.dratshang.org/final_DCRC_API/citizenAPI/index.php(164): Swagger\Client\Api\DefaultApi->allcitizendetailsCidGet()
+#2 {main}
+2026-02-28 04:25:31 => ===== SCRIPT STARTED =====
+2026-02-28 04:25:31 => REQUEST METHOD: POST
+2026-02-28 04:25:31 => POST DATA: {"cid":"11508000533"}
+2026-02-28 04:25:31 => Requesting OAuth Token
+2026-02-28 04:25:31 => Token URL: https://sso.tech.gov.bt/oauth2/token
+2026-02-28 04:25:39 => Token Raw Response: {"access_token":"c876f29f-a491-3172-ae0e-64e2f93e5a24","token_type":"Bearer","expires_in":3348}
+2026-02-28 04:25:39 => Access Token Received: c876f29f-a491-3172-ae0e-64e2f93e5a24
+2026-02-28 04:25:47 => DNS Resolve Result: datahub-apim.tech.gov.bt
+2026-02-28 04:26:00 => HOST CONNECTION ERROR: Resolving timed out after 10000 milliseconds
+2026-02-28 04:26:00 => Preparing Swagger Client
+2026-02-28 04:26:00 => CID RECEIVED: 11508000533
+2026-02-28 04:26:00 => Calling DCRC API...
+2026-02-28 04:26:08 => EXCEPTION OCCURRED
+2026-02-28 04:26:08 => MESSAGE: [0] cURL error 6: Could not resolve host: datahub-apim.tech.gov.bt (see http://curl.haxx.se/libcurl/c/libcurl-errors.html)
+2026-02-28 04:26:08 => TRACE: #0 /var/www/censusapi.dratshang.org/final_DCRC_API/citizenAPI/SwaggerClient-php/lib/Api/DefaultApi.php(101): Swagger\Client\Api\DefaultApi->allcitizendetailsCidGetWithHttpInfo()
+#1 /var/www/censusapi.dratshang.org/final_DCRC_API/citizenAPI/index.php(164): Swagger\Client\Api\DefaultApi->allcitizendetailsCidGet()
+#2 {main}
+2026-02-28 04:26:53 => ===== SCRIPT STARTED =====
+2026-02-28 04:26:53 => REQUEST METHOD: POST
+2026-02-28 04:26:53 => POST DATA: {"cid":"11508000533"}
+2026-02-28 04:26:53 => Requesting OAuth Token
+2026-02-28 04:26:53 => Token URL: https://sso.tech.gov.bt/oauth2/token
+2026-02-28 04:27:01 => Token Raw Response: {"access_token":"c876f29f-a491-3172-ae0e-64e2f93e5a24","token_type":"Bearer","expires_in":3265}
+2026-02-28 04:27:01 => Access Token Received: c876f29f-a491-3172-ae0e-64e2f93e5a24
+2026-02-28 04:27:10 => DNS Resolve Result: datahub-apim.tech.gov.bt
+2026-02-28 04:27:18 => HOST CONNECTION ERROR: Could not resolve host: datahub-apim.tech.gov.bt
+2026-02-28 04:27:18 => Preparing Swagger Client
+2026-02-28 04:27:18 => CID RECEIVED: 11508000533
+2026-02-28 04:27:18 => Calling DCRC API...
+2026-02-28 04:27:26 => EXCEPTION OCCURRED
+2026-02-28 04:27:26 => MESSAGE: [0] cURL error 6: Could not resolve host: datahub-apim.tech.gov.bt (see http://curl.haxx.se/libcurl/c/libcurl-errors.html)
+2026-02-28 04:27:26 => TRACE: #0 /var/www/censusapi.dratshang.org/final_DCRC_API/citizenAPI/SwaggerClient-php/lib/Api/DefaultApi.php(101): Swagger\Client\Api\DefaultApi->allcitizendetailsCidGetWithHttpInfo()
+#1 /var/www/censusapi.dratshang.org/final_DCRC_API/citizenAPI/index.php(164): Swagger\Client\Api\DefaultApi->allcitizendetailsCidGet()
+#2 {main}
+2026-02-28 04:44:59 => ===== SCRIPT STARTED =====
+2026-02-28 04:44:59 => REQUEST METHOD: POST
+2026-02-28 04:44:59 => POST DATA: {"cid":"11508000533"}
+2026-02-28 04:44:59 => Requesting OAuth Token
+2026-02-28 04:44:59 => Token URL: https://sso.tech.gov.bt/oauth2/token
+2026-02-28 04:45:07 => Token Raw Response: {"access_token":"c876f29f-a491-3172-ae0e-64e2f93e5a24","token_type":"Bearer","expires_in":2133}
+2026-02-28 04:45:07 => Access Token Received: c876f29f-a491-3172-ae0e-64e2f93e5a24
+2026-02-28 04:45:15 => DNS Resolve Result: datahub-apim.tech.gov.bt
+2026-02-28 04:45:23 => HOST CONNECTION ERROR: Could not resolve host: datahub-apim.tech.gov.bt
+2026-02-28 04:45:23 => Preparing Swagger Client
+2026-02-28 04:45:23 => CID RECEIVED: 11508000533
+2026-02-28 04:45:23 => Calling DCRC API...
+2026-02-28 04:45:31 => EXCEPTION OCCURRED
+2026-02-28 04:45:31 => MESSAGE: [0] cURL error 6: Could not resolve host: datahub-apim.tech.gov.bt (see http://curl.haxx.se/libcurl/c/libcurl-errors.html)
+2026-02-28 04:45:31 => TRACE: #0 /var/www/censusapi.dratshang.org/final_DCRC_API/citizenAPI/SwaggerClient-php/lib/Api/DefaultApi.php(101): Swagger\Client\Api\DefaultApi->allcitizendetailsCidGetWithHttpInfo()
+#1 /var/www/censusapi.dratshang.org/final_DCRC_API/citizenAPI/index.php(164): Swagger\Client\Api\DefaultApi->allcitizendetailsCidGet()
+#2 {main}
+2026-02-28 04:46:58 => ===== SCRIPT STARTED =====
+2026-02-28 04:46:58 => REQUEST METHOD: GET
+2026-02-28 04:46:58 => POST DATA: []
+2026-02-28 04:46:58 => Requesting OAuth Token
+2026-02-28 04:46:58 => Token URL: https://sso.tech.gov.bt/oauth2/token
+2026-02-28 04:47:07 => Token Raw Response: {"access_token":"c876f29f-a491-3172-ae0e-64e2f93e5a24","token_type":"Bearer","expires_in":2060}
+2026-02-28 04:47:07 => Access Token Received: c876f29f-a491-3172-ae0e-64e2f93e5a24
+2026-02-28 04:47:15 => DNS Resolve Result: datahub-apim.tech.gov.bt
+2026-02-28 04:47:23 => HOST CONNECTION ERROR: Could not resolve host: datahub-apim.tech.gov.bt
+2026-02-28 04:47:23 => Preparing Swagger Client
+2026-02-28 04:47:23 => CID RECEIVED: 
+2026-02-28 04:47:23 => CID EMPTY
+2026-02-28 04:48:36 => ===== SCRIPT STARTED =====
+2026-02-28 04:48:36 => REQUEST METHOD: GET
+2026-02-28 04:48:36 => POST DATA: []
+2026-02-28 04:48:36 => Requesting OAuth Token
+2026-02-28 04:48:36 => Token URL: https://sso.tech.gov.bt/oauth2/token
+2026-02-28 04:48:44 => Token Raw Response: {"access_token":"c876f29f-a491-3172-ae0e-64e2f93e5a24","token_type":"Bearer","expires_in":1963}
+2026-02-28 04:48:44 => Access Token Received: c876f29f-a491-3172-ae0e-64e2f93e5a24
+2026-02-28 04:48:52 => DNS Resolve Result: datahub-apim.tech.gov.bt
+2026-02-28 04:49:00 => HOST CONNECTION ERROR: Could not resolve host: datahub-apim.tech.gov.bt
+2026-02-28 04:49:00 => Preparing Swagger Client
+2026-02-28 04:49:00 => CID RECEIVED: 11508000533
+2026-02-28 04:49:00 => Calling DCRC API...
+2026-02-28 04:49:08 => EXCEPTION OCCURRED
+2026-02-28 04:49:08 => MESSAGE: [0] cURL error 6: Could not resolve host: datahub-apim.tech.gov.bt (see http://curl.haxx.se/libcurl/c/libcurl-errors.html)
+2026-02-28 04:49:08 => TRACE: #0 /var/www/censusapi.dratshang.org/final_DCRC_API/citizenAPI/SwaggerClient-php/lib/Api/DefaultApi.php(101): Swagger\Client\Api\DefaultApi->allcitizendetailsCidGetWithHttpInfo()
+#1 /var/www/censusapi.dratshang.org/final_DCRC_API/citizenAPI/index.php(164): Swagger\Client\Api\DefaultApi->allcitizendetailsCidGet()
+#2 {main}

@@ -1,0 +1,122 @@
+<?php
+$this->headTitle('Deregister Employee');
+?>
+
+<form id="form-deregister"
+      method="post"
+      action="<?php echo $this->url('employee', ['action' => 'deregister', 'id' => $id]); ?>"
+      enctype="multipart/form-data">
+
+    <div class="modal-header bg-danger text-white">
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        <h4 class="modal-title">
+            <i class="ace-icon fa fa-times-circle"></i> DEREGISTER EMPLOYEE
+        </h4>
+    </div>
+
+    <div class="modal-body">
+        <div class="panel panel-default">
+            <div class="panel-body">
+
+                <!-- Leave Reason -->
+                <div class="form-group">
+                    <label for="leave_reason_id">Leaving Reason</label>
+                    <select class="form-control"
+                            name="leave_reason_id"
+                            id="leave_reason_id"
+                            required>
+                        <option value="">-- Select Reason --</option>
+                        <?php foreach ($leaveReasons as $reason): ?>
+                            <option value="<?php echo $reason['id']; ?>"
+                                <?php echo (isset($dereg['leave_reason_id']) && $dereg['leave_reason_id'] == $reason['id']) ? 'selected' : ''; ?>>
+                                <?php echo $this->escapeHtml($reason['leave_reason']); ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+
+                <!-- File Attachment -->
+                <div class="form-group" id="file-attachment">
+                    <label for="attachment">Attach Document (optional)</label>
+                    <input type="file"
+                           class="form-control"
+                           name="attachment"
+                           id="attachment">
+
+                    <small class="help-block" id="new-attachment-preview" style="display:none; margin-top:5px;"></small>
+                    <small class="help-block">
+                        Allowed types: PDF, JPG, PNG. Max size: 2MB.
+                    </small>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="submit" class="btn btn-danger">
+            <i class="fa fa-check"></i> Deregister
+        </button>
+        <button type="button" class="btn btn-warning" data-bs-dismiss="modal">
+            <i class="fa fa-times"></i> Cancel
+        </button>
+    </div>
+
+</form>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const attachmentInput = document.getElementById('attachment');
+    const previewContainer = document.getElementById('new-attachment-preview');
+    const existingAttachment = document.getElementById('existing-attachment');
+
+    attachmentInput.addEventListener('change', function () {
+        const file = this.files[0];
+        if (!file) {
+            previewContainer.style.display = 'none';
+            if (existingAttachment) existingAttachment.style.display = 'block';
+            return;
+        }
+
+        const ext = file.name.split('.').pop().toLowerCase();
+        previewContainer.innerHTML = '';
+        previewContainer.style.display = 'block';
+
+        if (existingAttachment) existingAttachment.style.display = 'none';
+
+        if (['jpg','jpeg','png','gif'].includes(ext)) {
+            const img = document.createElement('img');
+            img.src = URL.createObjectURL(file);
+            img.style.maxWidth = '200px';
+            img.style.maxHeight = '150px';
+            img.style.border = '1px solid #ccc';
+            img.style.padding = '2px';
+            previewContainer.appendChild(img);
+        } else {
+            previewContainer.textContent = 'Selected file: ' + file.name;
+        }
+    });
+
+    // Form validation
+    FormValidation.formValidation(
+        document.getElementById('form-deregister'),
+        {
+            fields: {
+                leave_reason_id: {
+                    validators: {
+                        notEmpty: {
+                            message: 'Please select a leave reason.'
+                        }
+                    }
+                }
+            },
+            plugins: {
+                trigger: new FormValidation.plugins.Trigger(),
+                bootstrap3: new FormValidation.plugins.Bootstrap3(),
+                submitButton: new FormValidation.plugins.SubmitButton(),
+                defaultSubmit: new FormValidation.plugins.DefaultSubmit()
+            }
+        }
+    );
+});
+</script>

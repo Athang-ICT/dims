@@ -1,0 +1,149 @@
+﻿<?php
+/**
+ * 
+ * View -- of Hr/EmployeeController/indexAction
+ * 
+ */
+	$this->headTitle($this->title);
+?>
+<?php echo $this->tabs_helper(array(952,953)); ?>
+<div class="card">
+    <div class="card-header">
+        <div class="col-12">
+            <div class="card dcard">
+                <div class="card-body px-1 px-md-3">
+                    <form method="post" id="form" name="form">   
+                        <div class="row">
+                            <div class="form-group col-lg-2">  
+                                <label for="location" class="control-label">Organization</label>
+                                <select name="location" id="location" class="form-control select2" data-placeholder="Select">
+                                    <option value="-1">All</option>
+                                    <?php foreach($location as $loc): ?>
+                                        <option value="<?php echo $loc['id']; ?>" <?php echo ($loc['id'] == $data['location'] ? 'selected' : ''); ?>>
+                                            <?php echo $loc['location']; ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="form-group col-lg-2">  
+                                <label for="position_title" class="control-label">Rank</label>
+                                <select name="position_title" id="position_title" class="form-control select2" data-placeholder="Select">
+                                    <option value="-1">All</option>
+                                    <?php foreach($positiontitle as $pos): ?>
+                                        <option value="<?php echo $pos['id']; ?>" <?php echo ($pos['id'] == $data['position_title'] ? 'selected' : ''); ?>>
+                                            <?php echo $pos['position_title']; ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                                <div class="form-group col-lg-2">  
+                                <label for="qualification" class="control-label">Qualification</label>
+                                <select name="qualification" id="qualification" class="form-control select2" data-placeholder="Select">
+                                    <option value="-1">All</option>
+                                    <?php foreach($qualification as $qual): ?>
+                                        <option value="<?php echo $qual['id']; ?>" <?php echo ($qual['id'] == $data['qualification'] ? 'selected' : ''); ?>>
+                                            <?php echo $qual['name']; ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="form-group col-lg-2">
+                                <label for="start_dob">Start DoB</label> 
+                                <div class="input-group">
+                                    <input class="form-control" type="date" id="start_dob" name="start_dob" value="<?php echo !empty($data['start_dob']) ? $data['start_dob'] : ''; ?>" autocomplete="off" />
+
+                                </div>
+                            </div>
+                            <div class="form-group col-lg-2">
+                                <label for="end_dob">End DoB</label> 
+                                <div class="input-group">
+                                    <input class="form-control" type="date" id="end_dob" name="end_dob" value="<?php echo !empty($data['end_dob']) ? $data['end_dob'] : ''; ?>" autocomplete="off" />
+
+                                </div>
+                            </div>
+                                <div class="form-group col-lg-1">  
+                                <label for="sen" class="control-label">SEN</label>
+                                <select name="sen" id="sen" class="form-control">
+                                    <option value="-1">All</option>
+                                    <option value=1 <?php echo ($data['sen'] == 1 ? 'selected' : ''); ?>>Yes</option>
+                                    <option value=0  <?php echo ($data['sen'] == 0  ? 'selected' : ''); ?>>No</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group col-lg-1">  
+                                <label for="tsenzin" class="control-label">Tsenzin</label>
+                                <select name="tsenzin" id="tsenzin" class="form-control" data-placeholder="Select">
+                                    <option value="-1">All</option>
+                                    <?php 
+                                        $selected1 = ($data['tsenzin'] == 'yes') ? 'selected' : '';
+                                        $selected2 = ($data['tsenzin'] == 'no') ? 'selected' : '';
+                                    ?>
+                                    <option value="yes" <?php echo $selected1; ?> >Yes</option> 
+                                    <option value="no" <?php echo $selected2; ?>>No</option>
+                                </select>
+                            </div>
+                
+                            <div class="form-group col-lg-2"><br>
+                                <button type="submit" class="btn btn-sm btn-success"><i class="fa fa-gear"></i> Generate </button>
+                            </div>
+                        </div>	
+                    </form>
+				</div>
+			</div>
+		</div>
+	</div>
+<div>
+<div class="table-responsive">
+    <table id="datatable" class="d-style w-100 table text-dark-m1 text-95 border-y-1 brc-black-tp11 collapsed dtr-table">
+         <thead class="sticky-nav text-primary-d1 text-uppercase text-100">
+             <tr>
+                <th>#</th>
+                <th>Name</th>    
+                <th>Organization</th>
+                <th>Qualification</th> 
+                <th>Position</th>
+                <th>Age</th> 
+                <th>Sen</th>
+                <th>Tsenzin</th>   
+
+                </tr>
+		</thead>
+		<tbody>
+        <?php 
+          //  echo '<pre>';print_r($monklist);
+                $i = 1;
+                foreach ($monklist as $row):
+                    $dob = new DateTime($row['dob']);
+                    $today = new DateTime();
+                    $age = $today->diff($dob)->y; 
+                ?>
+                <tr>
+                    <td><?php echo $i++; ?></td>    
+                    <td><?php echo $row['full_name']; ?></td>  
+                    <td><?php echo $this->locationObj->getColumn($row['location'],'location'); ?></td>    
+                   <td><?php echo !empty($row['class']) ? $row['program'] : 'N/A'; ?></td>
+                    <td><?php echo $this->positionObj->getColumn($row['position_title'],'position_title'); ?></td>    
+                    <td><?php echo $age; ?></td>
+                    <td>
+                        <?php if ($row['sen'] ==1): ?>
+                            <span style="color:green;">Yes</span>
+                        <?php else: ?>
+                            <span style="color:red;">No</span>
+                        <?php endif; ?>
+                    </td>
+                    <td><?php echo $row['tsenzin']; ?></td>
+                </tr>
+            <?php endforeach; ?>
+		</tbody>
+	</table>
+</div>
+<script>
+	$(document).ready(function() {
+    $('.select2').select2({
+        width: '100%', 
+        placeholder: 'Select an option', 
+        allowClear: true  
+    });
+});
+</script>
+

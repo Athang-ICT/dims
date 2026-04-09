@@ -1,0 +1,120 @@
+<?php
+/**
+ * View -- of Accounts/DemographyController/addcurrencyAction
+ */
+$this->headTitle($this->title);
+?>
+<form id="currencyForm" method="post" action="<?php echo $this->url('fac', ['action' => 'addwash']); ?>" enctype="multipart/form-data">
+    <div class="modal-header">
+        <h5 class="modal-title"><i class="ace-icon fa fa-plus-square-o"></i> <?php echo $this->title; ?></h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div> <!-- /modal-header -->
+    <div class="modal-body">
+        <div class="panel panel-default">
+            <div class="panel-body">
+                <div class="mb-3">
+                    <label for="organization" class="control-label">Institution</label>
+                    <select class="form-control select2" id="organization" name="organization" required>
+                        <option value="">Select Institution</option>
+                        <?php foreach ($locations as $loc): ?>
+                            <option value="<?php echo $loc['id']; ?>"><?php echo htmlspecialchars($loc['location']); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="control-label">Water</label>
+                    <div class="checkbox">
+                        <label>
+                            <input type="checkbox" class="ace" name="water" value="1" />
+                            <span class="lbl"> Is there enough water supply? </span>
+                        </label>
+                        <label>
+                            <input type="checkbox" class="ace" name="safe_drinking_water" value="1" />
+                            <span class="lbl"> Is safe drinking water available? </span>
+                        </label>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="control-label">Sanitation</label>
+                    <div class="checkbox">
+                        <label>
+                            <input type="checkbox" class="ace" name="waste_disposal" value="1" />
+                            <span class="lbl"> Is there proper waste disposal?</span>
+                        </label>
+                        <label>
+                            <input type="checkbox" class="ace" name="toilet_facilities" value="1" />
+                            <span class="lbl"> Are there proper toilet facilities? </span>
+                        </label>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="control-label">Hygiene</label>
+                    <div class="checkbox">
+                        <label>
+                            <input type="checkbox" class="ace" name="bathing_handwashing_facility" value="1" />
+                            <span class="lbl"> Is there bathing and handwashing facility? </span>
+                        </label>
+                        <label>
+                            <input type="checkbox" class="ace" name="menstrual_hygiene_management" value="1" />
+                            <span class="lbl"> Is there availability for menstrual hygiene management? </span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div><!-- /modal-body -->
+    <div class="modal-footer">
+        <button type="submit" class="btn btn-success"><i class="fa fa-check"></i> Save </button>
+        <button type="button" class="btn btn-warning" data-dismiss="modal"><i class="fa fa-times"></i> Cancel </button>
+    </div><!-- /modal-footer -->
+</form>
+
+<script>
+$(document).ready(function() {
+    // Initialize Select2 plugin for organization dropdown
+    $('#organization').select2({
+        placeholder: 'Select an option',
+        allowClear: true,
+        width: '100%'
+    });
+
+    // Form validation setup
+    const fv = FormValidation.formValidation(
+        document.getElementById('currencyForm'), {
+            fields: {
+                organization: {
+                    validators: {
+                        notEmpty: {
+                            message: 'Please select an organization.'
+                        }
+                    }
+                },
+                // Add validation for other fields as needed
+            },
+            plugins: {
+                trigger: new FormValidation.plugins.Trigger(),
+                bootstrap5: new FormValidation.plugins.Bootstrap5({
+                    rowSelector: '.mb-3',
+                }),
+                submitButton: new FormValidation.plugins.SubmitButton(),
+                defaultSubmit: new FormValidation.plugins.DefaultSubmit(),
+            },
+        }
+    );
+
+    // Toggle is-valid/is-invalid classes on validation events
+    fv.on('core.element.validated', function(event) {
+        const field = event.field;
+        const isValid = event.valid;
+
+        // Toggle classes on the relevant elements
+        if (isValid) {
+            $(field).removeClass('is-invalid').addClass('is-valid');
+        } else {
+            $(field).removeClass('is-valid').addClass('is-invalid');
+        }
+    });
+});
+</script>

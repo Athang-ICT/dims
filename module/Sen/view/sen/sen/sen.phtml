@@ -1,0 +1,97 @@
+<?php
+/**
+ * 
+ * View -- of Hr/MasterController/apptypeAction
+ * 
+ */
+	$this->headTitle($this->title);
+?>
+
+<div class="card">
+	<div class="card-header">
+		<div class="col-12">
+			<form method="post" action="<?php echo $this->url('sen', array('action' => 'sen')); ?>"  enctype="multipart/form-data">    
+				<div class="row">
+					<div class="form-group col-lg-4">  
+						<label for="dratshang" class="control-label">Organization</label>
+						<select class="form-control select2" id="dratshang" name="dratshang" data-placeholder="Select" >
+						<?php if (in_array($role,[99,100])):?>
+							<option value="-1">All</option>
+						<?php foreach($this->locationObj->getAll() as $dratshang):?>
+							<option value="<?php echo $dratshang['id']; ?>" <?php echo ($data['dratshang'] == $dratshang['id'])?'selected':'';?>	>
+								<?php echo $dratshang['location']; ?>
+							</option>
+						<?php endforeach;else: ?>
+						<?php foreach($this->locationObj->get(array('id'=>$admin_location)) as $dratshang):?>
+							<option value="<?php echo $dratshang['id']; ?>" <?php echo ($data['dratshang'] == $dratshang['id'])?'selected':'';?>	>
+								<?php echo $dratshang['location']; ?>
+							</option>
+						<?php endforeach;endif; ?>
+						</select>
+					</div>
+					<div class="form-group col-lg-2"><br>
+						<button type="submit" class="btn btn-sm btn-success"><i class="fa fa-gear"></i> Generate </button>
+					</div>
+				</div>    
+			</form>
+			<div class="btn-group pull-right">
+				<?php echo $this->button(2);?>
+			</div>
+		</div>
+	</div>
+	<div class="table-responsive">
+	<table id="datatable" class="d-style w-100 table text-dark-m1 text-95 border-y-1 brc-black-tp11 collapsed dtr-table">
+                  <!-- add `collapsed` by default ... it will be removed by default -->
+                  <!-- thead with .sticky-nav -->
+         <thead class="sticky-nav text-primary-d1 text-uppercase text-100">
+				<tr>
+					<th>Sl_No</th>
+					<!-- <th>Monk_id</th> -->
+					<th>Name</th>
+					<th>CID</th>
+					<th>Dratshang</th>
+					<th class="no-sort no-printpdf">Action</th>
+				
+				</tr>
+			</thead>
+			<tbody>
+				<?php
+					$i = 1; 
+					foreach ($this->sendetail as $sendetails):
+				?>
+						<tr>
+							<td><b><?php echo $i++; ?></b></td>
+						  <td><?php echo $this->employeeObj->getColumn($sendetails['monk_id'],'full_name'); ?></td>  
+			                <td><?php echo $this->cidObj->getColumn($sendetails['monk_id'],'cid'); ?></td>  
+							<td><?php echo $this->locationObj->getColumn($sendetails['dratshang'],'location'); ?></td>      
+							
+							<td>
+								<?php echo $this->button(1,$sendetails['monk_id']);?>
+							</td>
+							
+						
+						</tr>
+				<?php endforeach;?>
+			</tbody>
+		</table>
+
+		
+	</div>
+</div>
+<!--for modal -->
+<div id="modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content"> </div>
+    </div>
+</div>
+<script>
+$('document').ready(function(){
+	$('#dataTables').DataTable({"paging":   true,});
+
+    $('.select2').select2({
+        width: '100%',
+        placeholder: 'Select an option',
+       
+    });
+});
+</script>

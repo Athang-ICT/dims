@@ -1,0 +1,176 @@
+#using runner executer as shell  
+#singye for the dims project CI/CD pipeline
+#.gitlab-ci.yml for building, pushing Docker images and deploying to Kubernetes
+stages:
+  - build
+  - test
+  - deploy
+
+variables:
+  DOCKER_DRIVER: "overlay2"
+  DOCKER_TLS_CERTDIR: "/certs"
+  NAMESPACE: "dims"
+  DOCKER_IMAGE: "$DOCKERHUB_USERNAME/dims"
+  # Configure these in GitLab CI/CD Settings -> Variables
+  # DOCKERHUB_USERNAME (e.g., singyeplethy)
+  # DOCKERHUB_TOKEN (Docker Hub access token)
+  # KUBECONFIG_BASE64 (base64 encoded kubeconfig file)
+build:
+  stage: build
+  before_script:
+    - if ([string]::IsNullOrEmpty($env:DOCKERHUB_USERNAME) -or [string]::IsNullOrEmpty($env:DOCKERHUB_TOKEN)) { Write-Error "ERROR Missing DOCKERHUB_USERNAME or DOCKERHUB_TOKEN variable"; exit 1 }
+    - $env:DOCKERHUB_TOKEN | docker login -u $env:DOCKERHUB_USERNAME --password-stdin
+  script:
+    - Write-Host "Building Docker image..."
+    - $IMAGE = if ($env:DOCKER_IMAGE) { $env:DOCKER_IMAGE } else { "$env:DOCKERHUB_USERNAME/dims" }
+    - Write-Host "Using image $IMAGE"
+    - docker build -f Dockerfile.production -t "${IMAGE}:$env:CI_COMMIT_SHA" -t "${IMAGE}:latest" .
+    - Write-Host "Pushing Docker image..."
+    - docker push "${IMAGE}:$env:CI_COMMIT_SHA"
+    - docker push "${IMAGE}:latest"
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ /^(main|staging|develop)$/'
+
+# Run tests (optional - uncomment if you have tests)
+# test:
+#   stage: test
+#   image: php:8.2-cli
+#   before_script:
+#     - apt-get update && apt-get install -y git unzip
+#     - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+#     - composer install --prefer-dist --no-progress --no-interaction
+#   script:
+#     - echo "Running PHPUnit tests..."
+#     - vendor/bin/phpunit
+#   only:
+#     - main
+#     - staging
+#     - develop
+#     - merge_requests
+
+# Deploy to staging (dims namespace)
+deploy:staging:
+  stage: deploy
+  before_script:
+    - Write-Host "Setting up kubectl..."
+    - New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.kube" | Out-Null
+    - |
+      $bytes = [System.Convert]::FromBase64String($env:KUBECONFIG_BASE64)
+      [System.IO.File]::WriteAllBytes("$env:USERPROFILE\.kube\config", $bytes)
+    - kubectl config set-context --current --namespace=$env:NAMESPACE
+    - Write-Host "Kubernetes context configured for namespace $env:NAMESPACE"
+  script:
+    - Write-Host "Deploying to dims namespace..."
+    - kubectl apply -f k8s/configmap.yaml -n $env:NAMESPACE
+    - kubectl apply -f k8s/secret.yaml -n $env:NAMESPACE
+    - kubectl apply -f k8s/pvc.yaml -n $env:NAMESPACE
+    - kubectl apply -f k8s/mysql-deployment.yaml -n $env:NAMESPACE
+    - Write-Host "Waiting for MySQL to be ready..."
+    - kubectl wait --for=condition=ready pod -l app=mysql -n $env:NAMESPACE --timeout=300s 2>$null
+    - kubectl apply -f k8s/dims-deployment.yaml -n $env:NAMESPACE
+    - $IMAGE = if ($env:DOCKER_IMAGE) { $env:DOCKER_IMAGE } else { "$env:DOCKERHUB_USERNAME/dims" }
+    - kubectl set image deployment/dims-app dims-app="$IMAGE`:$env:CI_COMMIT_SHA" -n $env:NAMESPACE
+    - kubectl apply -f k8s/service.yaml -n $env:NAMESPACE
+    - Write-Host "Waiting for deployment to roll out..."
+    - |
+      kubectl rollout status deployment/dims-app -n $env:NAMESPACE --timeout=5m
+      if ($LASTEXITCODE -ne 0) {
+        Write-Host "Rollout timed out, but continuing to health check..."
+        $global:LASTEXITCODE = 0
+      }
+    - Write-Host "Deployment complete!"
+    - |
+      kubectl get pods,svc,deploy,rs -n $env:NAMESPACE 2>$null
+      if ($LASTEXITCODE -ne 0) { Write-Host "Skipping kubectl get due to permissions"; $global:LASTEXITCODE = 0 }
+  after_script:
+    - Write-Host "Running health check..."
+    - Start-Sleep -Seconds 90
+    - $healthCheck = Test-NetConnection -ComputerName 172.30.3.10 -Port 31880 -InformationLevel Quiet
+    - if (-not $healthCheck) { Write-Host "Health check failed! Rolling back deployment..."; kubectl rollout undo deployment/dims-app -n $env:NAMESPACE; kubectl rollout status deployment/dims-app -n $env:NAMESPACE --timeout=5m; Write-Host "Rollback complete!"; exit 1 }
+    - Write-Host "Health check passed!"
+    - $global:LASTEXITCODE = 0
+  environment:
+    name: staging
+    url: http://172.30.3.10:31880
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  tags:
+    - kubernetes
+
+# Deploy to production (dims namespace)
+deploy:production:
+  stage: deploy
+  before_script:
+    - Write-Host "Setting up kubectl..."
+    - New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.kube"
+    - |
+      $bytes = [System.Convert]::FromBase64String($env:KUBECONFIG_BASE64)
+      [System.IO.File]::WriteAllBytes("$env:USERPROFILE\.kube\config", $bytes)
+    - kubectl cluster-info
+    - kubectl config set-context --current --namespace=$env:NAMESPACE
+  script:
+    - Write-Host "Deploying to production (dims namespace)..."
+    - kubectl apply -f k8s/namespace.yaml
+    - kubectl apply -f k8s/configmap.yaml -n $env:NAMESPACE
+    - kubectl apply -f k8s/secret.yaml -n $env:NAMESPACE
+    - kubectl apply -f k8s/pvc.yaml -n $env:NAMESPACE
+    - kubectl apply -f k8s/mysql-deployment.yaml -n $env:NAMESPACE
+    - Write-Host "Waiting for MySQL to be ready..."
+    - kubectl wait --for=condition=ready pod -l app=mysql -n $env:NAMESPACE --timeout=300s
+    - kubectl apply -f k8s/dims-deployment.yaml -n $env:NAMESPACE
+    - $IMAGE = if ($env:DOCKER_IMAGE) { $env:DOCKER_IMAGE } else { "$env:DOCKERHUB_USERNAME/dims" }
+    - kubectl set image deployment/dims-app dims-app="${IMAGE}:$env:CI_COMMIT_SHA" -n $env:NAMESPACE
+    - kubectl apply -f k8s/service.yaml -n $env:NAMESPACE
+    - kubectl apply -f k8s/hpa.yaml -n $env:NAMESPACE
+    - Write-Host "Waiting for deployment to roll out..."
+    - |
+      kubectl rollout status deployment/dims-app -n $env:NAMESPACE --timeout=5m
+      if ($LASTEXITCODE -ne 0) {
+        Write-Host "Rollout timed out, but continuing to health check..."
+        $global:LASTEXITCODE = 0
+      }
+    - Write-Host "Production deployment complete!"
+    - kubectl get all -n $env:NAMESPACE
+  after_script:
+    - Write-Host "Running health check..."
+    - Start-Sleep -Seconds 30
+    - |
+      try {
+        Invoke-WebRequest -Uri http://dims.neyduetewa.gov.bt/ -UseBasicParsing -TimeoutSec 10 -ErrorAction Stop
+        Write-Host "Health check passed!"
+      } catch {
+        Write-Host "Health check failed! Rolling back deployment..."
+        kubectl rollout undo deployment/dims-app -n $env:NAMESPACE
+        kubectl rollout status deployment/dims-app -n $env:NAMESPACE --timeout=5m
+        Write-Host "Rollback complete!"
+        exit 1
+      }
+  environment:
+    name: production
+    url: http://dims.neyduetewa.gov.bt
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  when: manual  # Require manual approval for production
+  tags:
+    - kubernetes
+
+# Rollback job (manual trigger)
+rollback:
+  stage: deploy
+  image: bitnami/kubectl:latest
+  before_script:
+    - echo "Setting up kubectl..."
+    - mkdir -p ~/.kube
+    - echo "$KUBECONFIG_BASE64" | base64 -d > ~/.kube/config
+    - chmod 600 ~/.kube/config
+    - kubectl config set-context --current --namespace=$NAMESPACE
+  script:
+    - echo "Rolling back deployment..."
+    - kubectl rollout undo deployment/dims-app -n $NAMESPACE
+    - kubectl rollout status deployment/dims-app -n $NAMESPACE --timeout=5m
+    - echo "Rollback complete!"
+  when: manual
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ /^(main|staging)$/'
+  tags:
+    - kubernetes

@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ngrok-tunnel
+  namespace: dims
+  labels:
+    app: ngrok-tunnel
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ngrok-tunnel
+  template:
+    metadata:
+      labels:
+        app: ngrok-tunnel
+    spec:
+      containers:
+      - name: ngrok
+        image: alpine:3.20
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: NGROK_AUTHTOKEN
+          valueFrom:
+            secretKeyRef:
+              name: ngrok-secrets
+              key: NGROK_AUTHTOKEN
+        command:
+        - /bin/sh
+        - -c
+        args:
+        - apk add --no-cache curl unzip && curl -L https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-linux-amd64.zip -o /tmp/ngrok.zip && unzip -o /tmp/ngrok.zip -d /usr/local/bin && chmod +x /usr/local/bin/ngrok && /usr/local/bin/ngrok config add-authtoken "$NGROK_AUTHTOKEN" && /usr/local/bin/ngrok http dims-service.dims.svc.cluster.local:80
+        ports:
+        - containerPort: 4040
+          name: inspect
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 200m
+            memory: 256Mi

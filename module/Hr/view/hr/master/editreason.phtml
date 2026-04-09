@@ -1,0 +1,67 @@
+<?php
+/**
+ * View -- of Hr/MasterController/editreasonAction
+ */
+$this->headTitle($this->title);
+$row = $this->leavereason[0] ?? null;
+$id = $row['id'] ?? null;
+$reason = $row['leave_reason'] ?? '';
+// $attachment = $row['attachment'] ?? '';
+?>
+
+<form id="form-edit-leave" method="post" action="<?php echo $this->url('master', ['action' => 'editreason', 'id' => $id]); ?>" enctype="multipart/form-data">
+
+    <!-- Modal Header -->
+    <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        <h4 class="modal-title"><i class="ace-icon fa fa-edit"></i> <?php echo $this->title; ?></h4>
+    </div>
+
+    <!-- Modal Body -->
+    <div class="modal-body">
+        <div class="panel panel-default">
+            <div class="panel-body">
+
+                <!-- Leave Reason -->
+                <div class="form-group">
+                    <label for="leavereason">Leaving Reason</label>
+                    <input type="text" class="form-control" name="leavereason" id="leavereason" value="<?php echo $this->escapeHtml($reason); ?>" required>
+                </div>
+
+              
+
+
+                <!-- Upload New Attachment -->
+                <!-- <div class="form-group">
+                    <label for="death_file">Change/Upload Attachment</label>
+                    <input type="file" class="form-control" name="death_file" id="death_file">
+                    <small class="help-block">Allowed types: PDF, JPG, PNG. Max size: 5MB.</small>
+                </div> -->
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Footer -->
+    <div class="modal-footer">
+        <button type="submit" class="btn btn-success"><i class="fa fa-check"></i> Save</button>
+        <button type="button" class="btn btn-warning" data-dismiss="modal" ><i class="fa fa-times"></i> Cancel </button> 
+    </div>
+
+</form>
+
+<script>
+$(document).ready(function(){
+    const fv = FormValidation.formValidation(document.getElementById('form-edit-leave'), {
+        fields: {
+            leavereason: { validators: { notEmpty: { message: 'Leaving reason is required.' } } }
+        },
+        plugins: {
+            trigger: new FormValidation.plugins.Trigger(),
+            bootstrap3: new FormValidation.plugins.Bootstrap3(),
+            submitButton: new FormValidation.plugins.SubmitButton(),
+            defaultSubmit: new FormValidation.plugins.DefaultSubmit()
+        }
+    });
+});
+</script>

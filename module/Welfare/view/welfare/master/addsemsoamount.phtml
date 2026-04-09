@@ -1,0 +1,72 @@
+<?php
+/**
+ * View -- Welfare/NomineeMasterController/addwelfareschemeAction
+ */
+$this->headTitle($this->title);
+?>
+
+<form id="Form" method="post" action="<?= $this->url('nomineemaster', ['action' => 'addsemsoamount']); ?>" enctype="multipart/form-data">
+
+    <div class="modal-header">
+        <h5 class="modal-title"><i class="ace-icon fa fa-plus-square-o"></i> <?= $this->title; ?></h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+
+    <div class="modal-body">
+        <div class="panel panel-default">
+            <div class="panel-body">
+                <div class="mb-3">
+                    <label for="amount" class="control-label">Amount</label>
+                    <input type="number" class="form-control" name="amount" id="amount" placeholder="Amount" >
+                </div>
+
+                <div class="mb-3">
+                    <label for="description" class="control-label">Description</label>
+                    <textarea class="form-control" name="description" id="description" rows="3" placeholder="Description"></textarea>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="submit" class="btn btn-success"><i class="fa fa-check"></i> Save</button>
+        <button type="button" class="btn btn-warning" data-dismiss="modal"><i class="fa fa-times"></i> Cancel</button>
+    </div>
+
+</form>
+
+<script>
+$(document).ready(function(){
+// Form validation setup
+const fv = FormValidation.formValidation(document.getElementById('Form'), {
+		fields: {
+			amount: {
+				validators: {
+					notEmpty: {
+						message: 'Please Enter Amount.'
+					},
+				}
+			},
+		},
+		plugins: {
+			trigger: new FormValidation.plugins.Trigger(),
+			bootstrap5: new FormValidation.plugins.Bootstrap5({
+				rowSelector: '.mb-3',
+			}),
+			submitButton: new FormValidation.plugins.SubmitButton(),
+			defaultSubmit: new FormValidation.plugins.DefaultSubmit(),
+		},
+	}).on('core.element.validated', function (e) {
+		if (e.valid) {
+			$('div#'+ e.field.replace('[]','') +'_chosen').removeClass('is-invalid');
+			$('div#'+ e.field.replace('[]','') +'_chosen').addClass('is-valid');
+		} else {
+			$('div#'+ e.field.replace('[]','') +'_chosen').removeClass('is-valid');
+			$('div#'+ e.field.replace('[]','') +'_chosen').addClass('is-invalid');
+		}
+	});
+});
+</script>

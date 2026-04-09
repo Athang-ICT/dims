@@ -1,0 +1,62 @@
+<div class="row">
+    <div class="col-lg-1"></div>
+    <div class="col-lg-10" style="border-right: 1px solid #D1D8DD; border-left: 1px solid #D1D8DD;">
+
+        <?php 
+        // Define the Welfare menu for the dashboard
+        $welfareMenu = [
+            [
+                'menu' => 'Welfare Management',
+                'description' => 'Manage employee welfare nominees',
+                'icon' => 'fa fa-heart',
+                'route' => 'welfare', // adjust to your module route
+                'submenuItems' => [
+                    [
+                        'menu' => 'Add Nominee',
+                        'description' => 'Add a new nominee for an employee',
+                        'action' => 'addnominee'
+                    ],
+                    [
+                        'menu' => 'List Nominees',
+                        'description' => 'View all nominees',
+                        'action' => 'nominee'
+                    ]
+                ]
+            ]
+        ];
+
+        foreach ($welfareMenu as $menu):
+        ?>
+            <h3 class="page-header">
+                <i class="menu-icon <?php echo $menu['icon']; ?>"></i>
+                <span class="menu-text"><?php echo $menu['menu']; ?></span>
+            </h3>
+
+            <?php if (!empty($menu['submenuItems'])): ?>
+                <?php foreach ($menu['submenuItems'] as $submenu): ?>
+                    <div class="row sub-dashboard-item" 
+                         data-url="<?php echo $this->url($menu['route'], ['action' => $submenu['action']]); ?>">
+                        <div class="col-lg-8">
+                            <h4><?php echo $submenu['menu']; ?></h4>
+                            <p class="text-muted"><?php echo $submenu['description']; ?></p>
+                        </div>
+                        <div class="col-lg-4">
+                            <!-- optional icon or button -->
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            <?php endif; ?>
+
+        <?php endforeach; ?>
+    </div>
+    <div class="col-lg-1"></div>
+</div>
+
+<script>
+    // Make rows clickable
+    $('.sub-dashboard-item').each(function(){
+        $(this).on('click', function(){
+            window.location.href = $(this).attr('data-url');
+        });
+    });
+</script>

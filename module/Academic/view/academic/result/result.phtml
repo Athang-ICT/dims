@@ -1,0 +1,130 @@
+<?php
+/**
+ * 
+ * View -- of Hr/EmployeeController/indexAction
+ * 
+ */
+	$this->headTitle($this->title);
+?>
+<?php echo $this->tabs_helper(array(790)); ?>
+<div class="card">
+    <div class="card-header">
+        <div class="col-12">
+            <div class="card dcard">
+                <div class="card-body px-1 px-md-3">
+                    <form method="post" id="form" name="form">   
+                        <div class="row">
+                            <div class="form-group col-lg-3                           ">  
+                                <label for="location" class="control-label">Organization</label>
+                                <select name="location" id="location" class="form-control select2" data-placeholder="Select">
+                                    <option value="-1">All</option>
+                                    <?php foreach($location as $loc): ?>
+                                        <option value="<?php echo $loc['id']; ?>" <?php echo ($loc['id'] == $data['location'] ? 'selected' : ''); ?>>
+                                            <?php echo $loc['location']; ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                                <div class="form-group col-lg-2">  
+                                <label for="program" class="control-label">Program</label>
+                                <select name="program" id="program" class="form-control select2" data-placeholder="Select">
+                                    <?php foreach($qualification as $qual): ?>
+                                        <option value="<?php echo $qual['id']; ?>" <?php echo ($qual['id'] == $data['program'] ? 'selected' : ''); ?>>
+                                            <?php echo $qual['name']; ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="form-group col-lg-2">
+                                <label for="year">Academic Year</label> 
+                                <div class="input-group">
+                                    <select class="form-control" type="text" id="year" name="year" >
+                                        <?php for($y=date('Y');$y>=2025;$y--):?>
+                                        <option value="<?php echo $y;?>" <?php echo ($y==$data['year'])?'selected':'';?>><?php echo $y;?></option>
+                                        <?php endfor;?>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group col-lg-2">  
+                                <label for="result" class="control-label">Result</label>
+                                <select name="result" id="result" class="form-control" data-placeholder="Select">
+                                    <option value="-1">All</option>
+                                    <option value=1 <?php echo ($data['result'] == 1) ? 'selected' : ''; ?> >Pass</option> 
+                                    <option value=0 <?php echo ($data['result'] == 0) ? 'selected' : '';?>>Fail</option>
+                                </select>
+                            </div>
+                
+                            <div class="form-group col-lg-2"><br>
+                                <button type="submit" class="btn btn-sm btn-success"><i class="fa fa-gear"></i> Generate </button>
+                            </div>
+                        </div>	
+                    </form>
+				</div>
+			</div>
+		</div>
+	</div>
+<div>
+<div class="table-responsive">
+    <table id="datatable" class="d-style w-100 table text-dark-m1 text-95 border-y-1 brc-black-tp11 collapsed dtr-table uchen">
+         <thead class="sticky-nav text-primary-d1 text-uppercase text-100">
+             <tr>
+                <th >#</th>
+                <th>མིང་།</th>  
+				<th>ངོ་སྤྲོད་ལག་ཁྱེར་ཨང་།</th>   
+				<th>གསང་ཨང་།</th>   
+                <th>གྲྭ་ཚང་།</th>
+                <th>སློབ་རིམ།</th> 
+				<?php foreach($subjectObj->get(array('program'=>$data['program'])) as $sub):?>
+				<th><?php echo $this->coursecatalogObj->getColumn($sub['subject'],'name_dzo');?></th>  
+				<?php endforeach;?>
+                <th>ཡོངས་བསྡོམས།</th>  
+				<th>བརྒྱ་ཆ།</th>  
+				<th>གནས་རིམ།</th>  
+                
+             </tr>
+		</thead>
+		<tbody>
+        <?php 
+          // echo '<pre>';print_r($resultlist);
+                $i = 1;
+                foreach ($resultlist as $row):
+                ?>
+                <tr data-href="<?php echo $this->button(4, $row['id']); ?>">
+                    <td><?php echo  $this->dzNum($i++); ?></td>    
+                    <td><?php echo $this->employeeObj->getColumn($row['monk_id'],'full_name_dzo'); ?></td>  
+					<td><?php echo  $this->dzNum($this->employeeObj->getColumn($row['monk_id'],'cid')); ?></td>  
+					<td><?php echo  $this->dzNum($row['index_no']);//$this->employeeObj->getColumn($row['monk_id'],'full_name'); ?></td>  
+                    <td><?php echo $this->locationObj->getColumn($row['organization'],'location_dzo'); ?></td>    
+                   <td><?php echo $this->programObj->getColumn($row['class'] ,'name_dzo'); ?></td>
+				   <?php foreach($subjectObj->get(array('program'=>$data['program'])) as $sub):?>
+				<th><?php echo   $this->dzNum($this->resultdObj->getColumn(array('result_id'=>$row['id'],'subject'=>$sub['subject']),'marks'));?></th>  
+				<?php endforeach;?>
+                    <td><?php echo  $this->dzNum($row['scored_marks']);?></td>
+					<td><?php echo $this->dzNum($row['percentage']).'%'; ?></td>
+					<td><?php echo $this->dzNum($row['rank']);?></td>
+                </tr>
+            <?php endforeach; ?>
+		</tbody>
+	</table>
+	</div>
+</div>
+<script>
+	$("tr[data-href]").each(function(){
+		$(this).find('td').not('td.action').each(function(){
+			$(this).css('cursor','pointer');
+			$(this).bind('click',function() {
+				window.document.location = $(this).closest('tr').attr("data-href");
+			});
+		});
+	});
+	$('document').ready(function(){
+	});
+	$(document).ready(function() {
+    $('.select2').select2({
+        width: '100%', 
+        placeholder: 'Select an option', 
+       // allowClear: true  
+    });
+});
+</script>
+

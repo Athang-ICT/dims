@@ -1,0 +1,131 @@
+<?php
+/**
+ * 
+ * View -- of Accounts/DemographyController/editcurrencyAction
+ * 
+ */
+$this->headTitle($this->title);
+?>
+<?php foreach($furniture as $row);?>                      
+<form method="post" id="#form" action="<?php echo $this->url('ef', array('action' => 'editfurniture', 'id' => $row['id'])); ?>"  enctype="multipart/form-data" >                 
+	<div class="modal-header">
+        <h5 class="modal-title"><i class="ace-icon fa fa-plus-square-o"></i> <?php echo $this->title;?></h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>  <!-- /modal-header -->
+	 	<div class="modal-body">
+		<div class="panel panel-default">
+			<div class="panel-body">  
+				<div class="mb-3">
+					<label for="location" class="control-label">Institition</label>
+					<select class="form-control" id="organization" name="organization" data-placeholder="Select" required >
+						<option value=""></option>
+						<?php 
+						foreach ($locations as $loc):?>
+							<option value="<?php echo $loc['id'];?>"<?php echo ($row['organization']==$loc['id'])?'selected':'';?>>
+								<?php echo $loc['location'];?>
+							</option>
+						<?php endforeach;?>
+					</select>
+				</div>        
+				<div class="mb-3">
+					<input type="hidden" id="furniture_id" name="furniture_id" value="<?php echo $row['id'];?>" />
+					<label for="type" class="control-label">Type</label>
+					<select id="type" name="type" class="form-control" data-placeholder="Select" required >
+						<option value=""></option>
+						<?php 
+						foreach ($furnituretypes as $type):	?>
+							<option value="<?php echo $type['id'];?>" <?php echo ($type['id']==$row['furniture_type'])?'selected':'';?>>
+							<?php echo $type['name'];?>
+							</option>
+						<?php 
+						endforeach;
+						?>
+					</select>
+				</div> 
+				<div class="mb-3">
+					<label for="currency" class="control-label">Furniture Name</label>
+					<input class="form-control" placeholder="Furniture" name="fur" id="fur" value="<?php echo $row['furniture_name']; ?>" required >
+				</div>
+				<div class="mb-3">
+					<label for="usable" class="control-label">Usable No.</label>
+					<input type="text" class="form-control" name="usable" id="usable" value="<?php echo $row['usable'];?>" size="30" required> 
+				</div>
+				<div class="mb-3">
+					<label for="notusable" class="control-label">Not usable No.</label>
+					<input type="text" class="form-control" name="notusable" id="notusable" value="<?php echo $row['not_usable'];?>" size="30" required> 
+				</div>
+			</div>
+	    </div>
+    </div>       
+    <div class="modal-footer">
+        <button type="submit" class="btn btn-success"><i class="fa fa-check"></i> Save </button>
+        <button type="button" class="btn btn-warning" data-dismiss="modal" ><i class="fa fa-times"></i> Cancel </button> 
+    </div><!-- /modal-footer -->
+</form>
+<script>
+	$('document').ready(function(){
+		const fv = FormValidation.formValidation(document.getElementById('#form'), {
+		fields: {
+			organization: {
+				validators: {
+					notEmpty: {
+						message: 'Please select Organization.'
+					}
+				}
+			},
+			type: {
+				validators: {
+					notEmpty: {
+						message: 'Please select Furniture Type.'
+					}
+				}
+			},
+			fur: {
+				validators: {
+					notEmpty: {
+						message: 'Please Enter Furniture name.'
+					}
+				}
+			},
+			usable: {
+				validators: {
+					notEmpty: {
+						message: 'Please Enter Usable Count.'
+					}
+				}
+			},
+			notusable: {
+				validators: {
+					notEmpty: {
+						message: 'Please Enter vlaue for Not usable .'
+					}
+				}
+			},
+		},
+		
+		plugins: {
+			trigger: new FormValidation.plugins.Trigger(),
+			bootstrap5: new FormValidation.plugins.Bootstrap5({
+				rowSelector: '.mb-3',
+			}),
+			submitButton: new FormValidation.plugins.SubmitButton(),
+			defaultSubmit: new FormValidation.plugins.DefaultSubmit(),
+		},
+	}).on('core.element.validated', function (e) {
+		if (e.valid) {
+			$('div#'+ e.field.replace('[]','') +'_chosen').removeClass('is-invalid');
+			$('div#'+ e.field.replace('[]','') +'_chosen').addClass('is-valid');
+		} else {
+			$('div#'+ e.field.replace('[]','') +'_chosen').removeClass('is-valid');
+			$('div#'+ e.field.replace('[]','') +'_chosen').addClass('is-invalid');
+		}
+	});
+});
+</script>
+
+
+                                
+
+      

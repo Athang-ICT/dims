@@ -1,0 +1,120 @@
+<?php
+/**
+ * View -- of Hr/EmployeeController/viewmonkswaitinglistAction
+ * chophel@athang.com
+ */
+$this->headTitle($this->title);
+?>
+<div class="card">
+    <div class="card-header">
+        <div class="col-12">
+            <div class="card dcard">
+                <div class="card-body px-1 px-md-3">
+                    <h2 class="text-primary-d1 text-uppercase text-100 mb-0"><?= $this->title ?></h2>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <?php if (!empty($this->error)): ?>
+        <div class="alert alert-danger mx-3 mt-3">
+            <?= $this->error ?>
+        </div>
+    <?php endif; ?>
+    
+    <div class="table-responsive">
+        <table id="datatable" class="d-style w-100 table text-dark-m1 text-95 border-y-1 brc-black-tp11 collapsed dtr-table">
+            <thead class="sticky-nav text-primary-d1 text-uppercase text-100">
+                <tr>
+                    <th>#</th>
+                    <th>Employee ID</th>
+                    <th>Name</th>
+                    <th>CID</th>
+                    <th>Registered Date</th>
+                    <th class='no-sort'>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php if (!empty($this->waitingList)): ?>
+                    <?php foreach ($this->waitingList as $row): ?>
+                        <tr>
+                            <!-- Display the actual id from hr_employee table -->
+                            <td><?php echo $row['id']; ?></td>
+                            <td><?php echo $row['emp_id'] ?? 'N/A'; ?></td>
+                            <td><b><?php echo $row['full_name']; ?></b></td>
+                            <td><?php echo $row['cid']; ?></td>
+                            <td>
+                                <?php 
+                                if (isset($row['created']) && !empty($row['created'])) {
+                                    echo date('Y-m-d', strtotime($row['created']));
+                                } else {
+                                    echo 'N/A';
+                                }
+                                ?>
+                            </td>
+                            <td class="action">
+                                <?php 
+                                // Check if file exists locally
+                                $hasFile = false;
+                                if (isset($row['emp_id'])) {
+                                    // Look for any uploaded file for this monk
+                                    $pattern = './data/uploads/monk_*' . $row['emp_id'] . '*';
+                                    $files = glob($pattern);
+                                    $hasFile = !empty($files);
+                                }
+                                
+                                if (!$hasFile) {
+                                    if ($this->button(1)!=""):
+                                        echo $this->button(1, $row['id']);
+                                    else:
+                                        ?>
+                                        <a href="<?php echo $this->url('waitinglist', array('action' => 'addmonkslist', 'id' => $row['id'])); ?>" 
+                                           class="btn btn-xs btn-primary">
+                                            Register
+                                        </a>
+                                    <?php endif;
+                                } else {
+                                    echo '<span class="text-success"><i class="fa fa-check"></i> Document Uploaded</span>';
+                                }
+                                ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <tr>
+                        <td colspan="6" style="text-align:center; padding: 30px; color: #6c757d;">
+                            No waiting monks found
+                        </td>
+                    </tr>
+                <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+        if ($.fn.DataTable) {
+            // Check if table is already initialized to avoid reinitialization
+            if (!$.fn.DataTable.isDataTable('#datatable')) {
+                $('#datatable').DataTable({
+                    responsive: true,
+                    ordering: true,
+                    pageLength: 25,
+                    language: {
+                        search: "_INPUT_",
+                        searchPlaceholder: "Search...",
+                        lengthMenu: "Show _MENU_ entries",
+                        info: "Showing _START_ to _END_ of _TOTAL_ entries"
+                    },
+                    columnDefs: [
+                        {
+                            targets: 'no-sort',
+                            orderable: false
+                        }
+                    ]
+                });
+            }
+        }
+    });
+</script>

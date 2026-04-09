@@ -1,0 +1,112 @@
+<?php
+/**
+ * 
+ * View -- of Hr/MasterController/welfareschemeAction
+ * 
+ */
+$this->headTitle($this->title);
+
+?>
+
+<?php echo $this->tabs_helper(array(930)); ?>
+
+<div class="card">
+    <div class="card-header">
+        <div class="btn-group pull-right">
+            <?php echo $this->button(2); ?>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table id="datatable"
+               class="d-style w-100 table text-dark-m1 text-95 border-y-1 brc-black-tp11 collapsed dtr-table">
+
+            <!-- Table Header -->
+            <thead class="sticky-nav text-primary-d1 text-uppercase text-100">
+                <tr>
+                    <th>#</th>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>Monk</th>
+                    <th>Nominee</th>
+                    <th>Relation</th>
+                    <th>Amount</th>
+                    <th>Document</th>
+                    
+                </tr>
+            </thead>
+
+            <!-- Table Body -->
+            <tbody>
+                <?php
+                $i = 1;
+                foreach ($this->payment as $row):
+                ?>
+                    <tr>
+                        <td><?php echo $i++; ?></td>
+
+                        <td><?php echo $row['date']; ?></td>
+                        <td><b><?php echo $this->typeObj->getColumn($row['type'],'type'); ?></b> </td>
+
+                        <td>
+                            <b><?php echo $this->monkObj->getColumn($row['monk'],'full_name'); ?></b>
+                        </td>
+                        <td>
+                            <?php echo ($row['type']==1)?$this->semso->getColumn($row['nominee'],'name'):$this->welfare->getColumn($row['nominee'],'name'); ?>
+                        </td>
+                        <td>
+                            <?php if($row['type']==1){
+                                $relation=$this->semso->getColumn($row['nominee'],'relation');
+                                echo $this->relationObj->getColumn($relation,'relation');
+                            }
+                            else{
+                                $relation=$this->welfare->getColumn($row['nominee'],'relation');
+                              //  print_r( $realtion);exit;
+                                echo $this->relationObj->getColumn($relation,'relation');
+                                }?>
+                        </td>
+                        <td>
+                            <?php echo $row['amount']; ?>
+                        </td>
+                        <td>
+                        <?php 
+                        $param = "702"."-".$row['id']; 
+                        $file_array = $this->attachment($param); 
+                        if (!empty($file_array)) {
+                            foreach ($file_array as $attachment) {
+                        ?>
+                                &nbsp;<?= htmlspecialchars(isset($attachment['description']) ? $attachment['description'] : ''); ?>, 
+                                <a href="<?= $this->url('upload', ['action'=>'render', 'id'=>(isset($attachment['id']) ? $attachment['id'] : '')]); ?>" target="_blank"> 
+                                    <span class="hidden-xs"><?= htmlspecialchars(isset($attachment['file_name']) ? $attachment['file_name'] : ''); ?></span>
+                                    &nbsp;<i class="blue ace-icon fa fa-download bigger-120"></i>
+                                </a>
+                                <br>
+                        <?php
+                            }
+                        }
+                        ?>
+                            </td>
+                        
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+
+        </table>
+    </div>
+</div>
+
+<!-- Modal (Same as Semso Amount) -->
+<div id="modal" class="modal fade" tabindex="-1" role="dialog"
+     aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content"></div>
+    </div>
+</div>
+
+<script>
+$('document').ready(function () {
+    $('#datatables').DataTable({
+        paging: true
+    });
+});
+</script>

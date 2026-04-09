@@ -1,0 +1,79 @@
+<?php $this->headTitle($this->title ?? 'Edit Monk Waiting List'); ?>
+
+
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title text-125 text-orange-d4">
+            <?= $this->escapeHtml($this->title ?? 'Edit Monk Waiting List') ?>
+        </h3>
+    </div>
+
+    <div class="card-body px-3 pb-1">
+        <form id="monkForm"
+              method="post"
+              enctype="multipart/form-data">
+
+            <h3 class="card-title text-115 text-orange-d4 mb-3">Personal Information</h3>
+            <hr color="orange">
+
+            <div class="row">
+                <div class="mb-3 col-lg-6">
+                    <label class="form-label">
+                        Full Name
+                        <small class="text-muted">*<span class="text-danger">Mandatory</span></small>
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text"></span>
+                        <input type="text"
+                               name="full_name"
+                               class="form-control"
+                               value="<?= $this->escapeHtmlAttr($monk->full_name ?? '') ?>"
+                               required>
+                    </div>
+                </div>
+
+                <div class="mb-3 col-lg-6">
+                    <label class="form-label">
+                        CID
+                        <small class="text-muted">*<span class="text-danger">Mandatory</span></small>
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text"></span>
+                        <input type="text"
+                               name="cid"
+                               class="form-control"
+                               value="<?= $this->escapeHtmlAttr($monk->cid ?? '') ?>"
+                               required>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="card-title text-115 text-orange-d4 mb-3 mt-4">Document Upload</h3>
+            <hr color="orange">
+
+            <div class="mb-3">
+                <label class="form-label">Attach Document</label>
+                <input type="file"
+                       name="file"
+                       class="form-control"
+                       accept=".pdf,.jpg,.jpeg,.png">
+                <?php if (!empty($monk->file_name)): ?>
+                    <small class="text-muted mt-2 d-block">
+                        Current file: <?= $this->escapeHtml($monk->file_name) ?>
+                    </small>
+                <?php endif; ?>
+            </div>
+
+            <div class="text-right">
+                <button type="submit" class="btn btn-success" id="submitBtn">
+                    Update
+                </button>
+                <a href="<?= $this->url('waitinglist') ?>" class="btn btn-warning">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+    </div>
+</div>

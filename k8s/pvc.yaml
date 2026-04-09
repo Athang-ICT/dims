@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: dims-uploads-pvc
+  namespace: dims
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 1Gi
+  storageClassName: openebs-rwx
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: dims-cache-pvc
+  namespace: dims
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 1Gi
+  storageClassName: openebs-rwx

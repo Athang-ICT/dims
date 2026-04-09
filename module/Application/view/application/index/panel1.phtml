@@ -1,0 +1,212 @@
+<?php
+/**
+ * View -- of Application/IndexController/panel4Action
+ * singye@athang.com
+ */
+	$this->headTitle($title);
+	//echo '<pre>';print_r($permitted_districts);exit;
+?>
+<div class="container-xl">
+	<!-- Page title -->
+	<div class="page-header d-print-none">
+		<div class="row align-items-center">
+			<div class="col">
+				<!-- Page pre-title -->
+                <div class="page-pretitle">Overview</div>
+                <h2 class="page-title">Dashboard</h2>
+			</div>
+		</div>
+	</div>
+</div>
+<div class="page-body">
+	<div class="container-xl">
+		<div class="row row-deck row-cards">
+		    <div class="col-lg-6">
+				<div class="card">
+					<div class="card-body">
+						<h3 class="card-title">ཚེ་འཛིན་དང་ དམིགས་བསལ་ཤེས་ཡོན་དགོས་མཁོ།</h3>
+						<div id="chart1" style="height: 370px;"></div>
+						<?php
+							$Total_employees = array();
+							$total_tsenzin = $this->employeeObj->getCount(array('tsenzin'=>'yes'));
+							$total_sen = $this->employeeObj->getCount(array('sen'=>'1'));
+							array_push($Total_employees,array("y"=>$total_tsenzin,"label"=>"Tsenzin"));
+							array_push($Total_employees,array("y"=>$total_sen,"label"=>"SEN"));
+							//echo '<pre>';print_r($Total_employees);
+							//exit;
+						?>
+					</div>
+				</div>
+			</div>
+			<div class="col-lg-6">
+				<div class="card">
+					<div class="card-body">
+						<h3 class="card-title">རྫོང་ཁག་སོ་སོའ་ི གཙུག་སྡེ་བསྡོམས།</h3>
+						<div id="chart2" style="height: 370px;"></div>
+						<?php
+							$dzongkhag_wise_locations = array();
+							foreach($this->dzongkhagObj->getAll() as $dzongkhag):
+								$location_count = $this->locationObj->getCount(array('district'=>$dzongkhag['id'],'status'=>'1'));
+								array_push($dzongkhag_wise_locations,array("y"=>$location_count,"label"=>$dzongkhag['districtDz']));
+							endforeach;
+						?>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="row row-deck row-cards">
+		    <div class="col-lg-6">
+				<div class="card">
+					<div class="card-body">
+						<h3 class="card-title">རྫོང་ཁག་སོ་སོའ་ི དགེ་འདུན་གྲངས།</h3>
+						<div id="chart3" style="height: 370px;"></div>
+						<?php
+							$dzongkhag_wise_employees = array();
+							foreach($this->dzongkhagObj->getAll() as $dzongkhag):
+								$employee_count = $this->employeeObj->getCount(array('dzongkhag'=>$dzongkhag['id']));
+								array_push($dzongkhag_wise_employees,array("y"=>$employee_count,"label"=>$dzongkhag['districtDz']));
+							endforeach;
+						//echo '<pre>';print_r($dzongkhag_wise_employees);
+							//exit;
+						?>
+					</div>
+				</div>
+			</div>
+			<div class="col-lg-6">
+				<div class="card">
+					<div class="card-body">
+						<h3 class="card-title">ལས་གནས་ཀྱི་མིང་། </h3>
+						<div id="chart4" style="height: 370px;"></div>
+						<?php
+							$employee_position_title_wise = array();
+							$total_assigned = 0;
+							foreach($this->positiontitleObj->getAll() as $positions):
+								$total_employees = $this->employeeObj->getCount(array('position_title'=>$positions['id']));
+								if($total_employees > 0):
+									array_push($employee_position_title_wise,array("y"=>$total_employees,"label"=>$positions['position_title']));
+									$total_assigned += $total_employees;
+								endif;
+							endforeach;
+
+							$total_all_employees = $this->employeeObj->getCount();
+							$unassigned = $total_all_employees - $total_assigned;
+							if($unassigned > 0):
+								array_push($employee_position_title_wise,array("y"=>$unassigned,"label"=>"Unassigned"));
+							endif;
+
+							if(sizeof($employee_position_title_wise) == 0):
+								array_push($employee_position_title_wise,array("y"=>1,"label"=>"No Data"));
+							endif;
+							//exit;
+						?>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<script type="text/javascript">
+    $(function () {
+		var chart1 = new CanvasJS.Chart("chart1", {
+            animationEnabled: true,
+			exportFileName: "ཚེ་འཛིན | དམིགས་བསལ་ཤེས་ཡོན་དགོས་མཁོ།",
+            exportEnabled: true,
+            legend: {
+                verticalAlign: "center",
+                horizontalAlign: "right",
+            },
+            theme: "light2",
+            data: [
+				{
+					type: "pie",
+					showInLegend: true,
+					legendText: "{label}",
+					indexLabel: "{label}: {y}",
+					toolTipContent: "{label}: {y}",
+					dataPoints: <?php echo json_encode($Total_employees, JSON_NUMERIC_CHECK); ?>
+				},
+            ]
+        });
+        chart1.render();
+		var chart2 = new CanvasJS.Chart("chart2", {
+            animationEnabled: true,
+			exportFileName: "རྫོང་ཁག་སོ་སོའི་གཙུག་སྡེ་བསྡོམས།",
+            exportEnabled: true,
+            legend: {
+                verticalAlign: "center",
+                horizontalAlign: "right",
+            },
+			axisX: {
+				title: "Dzongkhag"
+			},
+			axisY: {
+				title: "གཙུག་སྡེ་ཁག་གི་གྲངས།",
+				labelFontSize: 16
+			},
+            theme: "light2",
+			axisX: {
+						interval: 1
+					},
+            data: [
+				{
+					type: "bar",
+					dataPoints: <?php echo json_encode($dzongkhag_wise_locations, JSON_NUMERIC_CHECK); ?>
+				},
+            ]
+        });
+        chart2.render();
+		var chart3 = new CanvasJS.Chart("chart3", {
+            animationEnabled: true,
+			exportFileName: "རྫོང་ཁག་སོ་སོའི་དགེ་འདུན་གྲངས།",
+            exportEnabled: true,
+            legend: {
+                verticalAlign: "center",
+                horizontalAlign: "right",
+            },
+			axisX: {
+				title: "Dzongkhag"
+			},
+			axisY: {
+				title: "རྫོང་ཁག་སོ་སོའི་དགེ་འདུན་གྲངས།",
+				labelFontSize: 16
+			},
+			theme: "light2",
+			axisX: {
+						interval: 1
+					},
+            data: [
+				{
+					type: "line",
+					dataPoints: <?php echo json_encode($dzongkhag_wise_employees, JSON_NUMERIC_CHECK); ?>
+				}
+            ]
+        });
+        chart3.render();
+		var chart4 = new CanvasJS.Chart("chart4", {
+            animationEnabled: true,
+			exportFileName: "ལས་གནས་ཀྱི་མིང་།",
+            exportEnabled: true,
+            legend: {
+                verticalAlign: "center",
+                horizontalAlign: "right",
+            },
+			axisX: {
+				title: "Position Title"
+			},
+			axisY: {
+				title: "No. of Employees"
+			},
+            theme: "light2",
+			axisX: {
+						interval: 1
+					},
+            data: [
+				{
+					type: "doughnut",
+					dataPoints: <?php echo json_encode($employee_position_title_wise, JSON_NUMERIC_CHECK); ?>
+				}
+            ]
+        });
+        chart4.render();
+	});
+</script>
