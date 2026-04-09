@@ -1,7 +1,6 @@
 <?php
 /**
- * View -- 500 Error
- * chophel@athang.com
+ * View -- 500 Error (user-facing, no exception details exposed)
  */
 ?>
 <div class="error-container">
@@ -11,73 +10,22 @@
                 <i class="ace-icon fa fa-random"></i>
                 500
             </span>
-            <?= $this->message ?>
+            An unexpected error occurred
         </h1>
 
         <hr />
         <h3 class="lighter smaller">
-            But we are working
+            We're sorry, something went wrong
             <i class="ace-icon fa fa-wrench icon-animated-wrench bigger-125"></i>
-            on it!
+            on our end. Please try again later.
         </h3>
 
-        <?php if (! empty($this->display_exceptions)) : ?>
-            <?php if (isset($this->exception) && $this->exception instanceof \Throwable) : ?>
-        
-        <h2>Additional information:</h2>
-        <h3><?= get_class($this->exception) ?></h3>
-        <dl>
-            <dt>File:</dt>
-            <dd>
-                <pre style="background-color:#fff"><?= $this->exception->getFile() ?>:<?= $this->exception->getLine() ?></pre>
-            </dd>
-            <dt>Message:</dt>
-            <dd>
-                <pre style="background-color:#fff"><?= $this->escapeHtml($this->exception->getMessage()) ?></pre>
-            </dd>
-            <dt>Stack trace:</dt>
-            <dd>
-                <pre style="background-color:#fff"><?= $this->escapeHtml($this->exception->getTraceAsString()) ?></pre>
-            </dd>
-        </dl>
-
-                <?php if ($ex = $this->exception->getPrevious()) : ?>
-        <hr/>
-
-        <h2>Previous exceptions:</h2>
-        <ul class="list-unstyled">
-                    <?php $icount = 0 ?>
-                    <?php while ($ex) : ?>
-            <li>
-                <h3><?= get_class($ex) ?></h3>
-                <dl>
-                    <dt>File:</dt>
-                    <dd>
-                        <pre style="background-color:#fff"><?= $ex->getFile() ?>:<?= $ex->getLine() ?></pre>
-                    </dd>
-                    <dt>Message:</dt>
-                    <dd>
-                        <pre style="background-color:#fff"><?= $this->escapeHtml($ex->getMessage()) ?></pre>
-                    </dd>
-                    <dt>Stack trace:</dt>
-                    <dd>
-                        <pre style="background-color:#fff"><?= $this->escapeHtml($ex->getTraceAsString()) ?></pre>
-                    </dd>
-                </dl>
-            </li>
-                        <?php
-                        $ex = $ex->getPrevious();
-                        if (++$icount >= 50) {
-                            echo '<li>There may be more exceptions, but we do not have enough memory to process it.</li>';
-                            break;
-                        }
-                        ?>
-                    <?php endwhile ?>
-        </ul>
-                <?php endif ?>
-            <?php else : ?>
-                <h3>No Exception available</h3>
-            <?php endif ?>
+        <?php if (! empty($this->error_ref_id)) : ?>
+        <div class="alert alert-info">
+            <strong>Error Reference:</strong>
+            <code><?= $this->escapeHtml($this->error_ref_id) ?></code>
+            <br><small>Please quote this reference if you contact support.</small>
+        </div>
         <?php endif ?>
 
         <hr />

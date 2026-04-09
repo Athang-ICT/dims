@@ -65,6 +65,7 @@
 							</div>
 
 							<form id="#form" method="post" action="<?php echo $this->url('auth', array('action' => 'forgotpwd')); ?>" autocomplete="off" class="form-row mt-4">
+								<input type="hidden" name="csrf_token" value="<?php echo $this->escapeHtmlAttr($csrfToken ?? ''); ?>" />
 								<div class="form-group col-sm-10 offset-sm-1 col-md-8 offset-md-2 col-lg-6 offset-lg-3">
 									<label class="text-secondary-d3 mb-3">
 										Enter your email address and we'll send you the instructions:

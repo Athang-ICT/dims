@@ -43,8 +43,8 @@ class NdiController extends AbstractActionController
         
         // Webhook payload from config
         $this->webhookPayload = [
-            'webhookId' => $ndiConfig['webhook']['id'] ?? 'ATHANG-DEMIS-STAGING_NDI-01',
-            'webhookURL' => $ndiConfig['webhook']['url'] ?? 'https://693e-150-228-179-191.ngrok-free.app/webhook',
+            'webhookId' => $ndiConfig['webhook']['id'] ?? 'ATHANG-DEMIS-STAGING_ND-03',
+            'webhookURL' => $ndiConfig['webhook']['url'] ?? 'https://693e-150-228-179-191.ngrok-free.app/dims/public/ndi/webhook',
             'authentication' => [
                 'type' => 'OAuth2',
                 'version' => 'v1',
@@ -57,10 +57,10 @@ class NdiController extends AbstractActionController
             'proofName' => 'Verify Foundational ID',
             'proofAttributes' => [
                 [
-                    'name' => 'monk_id',
+                    'name' => 'ID Number',
                     'restrictions' => [
                         [
-                            'schema_name' => 'https://dev-schema.ngotag.com/schemas/3f3935de-60f1-4a60-b576-286e439388f6',
+                            'schema_name' => 'https://dev-schema.ngotag.com/schemas/c7952a0a-e9b5-4a4b-a714-1e5d0a1ae076',
                         ]
                     ]
                 ]
@@ -185,13 +185,22 @@ class NdiController extends AbstractActionController
     {
         header('Content-Type: application/json');
         error_log('[NDI Webhook] webhookAction called');
+        $request = $this->getRequest();
+        if (!$request->isPost()) {
+            $response = $this->getResponse();
+            $response->setStatusCode(405);
+            $response->setContent('');
+            return $response;
+        }
         $body = file_get_contents("php://input");
         error_log('[NDI Webhook] Raw body: ' . $body);
         if($body){
             http_response_code(202);
         }else{
-            http_response_code(400);
-            return;
+            $response = $this->getResponse();
+            $response->setStatusCode(400);
+            $response->setContent('');
+            return $response;
         }
         $presentationResult = json_decode($body, true);
         error_log('[NDI Webhook] Decoded payload: ' . json_encode($presentationResult));
@@ -206,23 +215,34 @@ class NdiController extends AbstractActionController
                     if (isset($presentationResult['verification_result']) && $presentationResult['verification_result'] === 'ProofValidated') {
                         // error_log removed
                         
-                        // Login flow only: extract monk_id from presented attributes.
-                        $monk_id = null;
+                        // Login flow only: extract cid from presented attributes.
+                        $cid = null;
                         
-                        // Check for monk_id (LOGIN flow)
-                        if (isset($presentationResult['requested_presentation']['revealed_attrs']['monk_id'][0]['value'])) {
-                            $monk_id = $presentationResult['requested_presentation']['revealed_attrs']['monk_id'][0]['value'];
-                            // error_log removed
+                        // Check for cid across common NDI payload shapes.
+                        if (isset($presentationResult['requested_presentation']['revealed_attrs']['cid'][0]['value'])) {
+                            $cid = $presentationResult['requested_presentation']['revealed_attrs']['cid'][0]['value'];
+                        } elseif (isset($presentationResult['requested_presentation']['revealed_attrs']['ID Number'][0]['value'])) {
+                            $cid = $presentationResult['requested_presentation']['revealed_attrs']['ID Number'][0]['value'];
+                        } elseif (isset($presentationResult['requested_presentation']['revealed_attrs']['id_number'][0]['value'])) {
+                            $cid = $presentationResult['requested_presentation']['revealed_attrs']['id_number'][0]['value'];
+                        } elseif (isset($presentationResult['revealed_attrs']['cid'])) {
+                            $cid = $presentationResult['revealed_attrs']['cid'];
+                        } elseif (isset($presentationResult['revealed_attrs']['ID Number'])) {
+                            $cid = $presentationResult['revealed_attrs']['ID Number'];
+                        } elseif (isset($presentationResult['revealed_attrs']['id_number'])) {
+                            $cid = $presentationResult['revealed_attrs']['id_number'];
                         }
-                        
-                        // Handle LOGIN flow (monk_id)
-                        if ($monk_id) {
+                        if ($cid) {
                             // error_log removed
-                            $thid = $presentationResult['thid'];
-                            
-                            // Get user and create persistent NDI session
+                            $thid = $presentationResult['thid'] ?? ($presentationResult['threadId'] ?? null);
+                            if (!$thid) {
+                                $response = $this->getResponse();
+                                $response->setStatusCode(202);
+                                $response->setContent('');
+                                return $response;
+                            }
                             try {
-                                $user = $this->getDefinedTable(Administration\UsersTable::class)->get(array('monk_id' => $monk_id));
+                                $user = $this->getDefinedTable(Administration\UsersTable::class)->get(array('cid' => $cid));
                                 
                                 if ($user && isset($user[0])) {
                                     $userData = $user[0];
@@ -247,7 +267,8 @@ class NdiController extends AbstractActionController
                                             status = 'active',
                                             updated_at = CURRENT_TIMESTAMP
                                         ");
-                                        $statement->execute(array($thid, $userId, $monk_id, json_encode($sessionData), $userId, json_encode($sessionData)));
+                                        // Keep using ndi_session.monk_id column as session identifier storage.
+                                        $statement->execute(array($thid, $userId, (string)$cid, json_encode($sessionData), $userId, json_encode($sessionData)));
                                         // error_log removed
                                     } catch (\Exception $dbError) {
                                         // error_log removed
@@ -286,7 +307,6 @@ class NdiController extends AbstractActionController
                     // error_log removed
                     http_response_code(202);
                     break;
-                
                 // ==================== RELATIONSHIP/CONNECTION RESPONSES ====================
                 case 'relationship-status/accepted':
                     // error_log removed
@@ -462,8 +482,100 @@ class NdiController extends AbstractActionController
                     ]);
                 }
             } else {
-                // No NDI session found yet - still waiting
-                // error_log removed
+                // Webhook may be delayed/missed; fallback to verifier status polling.
+                $accessToken = $this->authenticate();
+                if ($accessToken) {
+                    try {
+                        $statusClient = new HttpClient();
+                        $statusClient->setHeaders([
+                            'Authorization' => 'Bearer ' . $accessToken,
+                            'Content-Type' => 'application/json',
+                        ]);
+                        $statusClient->setMethod(HttpRequest::METHOD_GET);
+                        $statusClient->setUri('https://demo-client.bhutanndi.com/verifier/v1/proof-request?id=10&threadId=' . urlencode((string)$threadId) . '&page=1&pageSize=10');
+
+                        $statusResponse = $statusClient->send();
+                        if ($statusResponse->isSuccess()) {
+                            $statusPayload = json_decode($statusResponse->getBody(), true);
+                            $proofStatus = $statusPayload['data']['status'] ?? null;
+
+                            if ($proofStatus === 'verificationFailed') {
+                                return new JsonModel([
+                                    'status' => 'failed',
+                                    'message' => 'Proof verification failed. Please try again.'
+                                ]);
+                            }
+
+                            if ($proofStatus === 'done') {
+                                $cid = null;
+                                if (isset($statusPayload['data']['requested_presentation']['revealed_attrs']['cid'][0]['value'])) {
+                                    $cid = $statusPayload['data']['requested_presentation']['revealed_attrs']['cid'][0]['value'];
+                                } elseif (isset($statusPayload['data']['requested_presentation']['revealed_attrs']['ID Number'][0]['value'])) {
+                                    $cid = $statusPayload['data']['requested_presentation']['revealed_attrs']['ID Number'][0]['value'];
+                                } elseif (isset($statusPayload['data']['requested_presentation']['revealed_attrs']['id_number'][0]['value'])) {
+                                    $cid = $statusPayload['data']['requested_presentation']['revealed_attrs']['id_number'][0]['value'];
+                                } elseif (isset($statusPayload['data']['revealed_attrs']['cid'])) {
+                                    $cid = $statusPayload['data']['revealed_attrs']['cid'];
+                                } elseif (isset($statusPayload['data']['revealed_attrs']['ID Number'])) {
+                                    $cid = $statusPayload['data']['revealed_attrs']['ID Number'];
+                                } elseif (isset($statusPayload['data']['revealed_attrs']['id_number'])) {
+                                    $cid = $statusPayload['data']['revealed_attrs']['id_number'];
+                                }
+
+                                if ($cid) {
+                                    $user = $this->getDefinedTable(Administration\UsersTable::class)->get(array('cid' => $cid));
+                                    if ($user && isset($user[0])) {
+                                        $userData = $user[0];
+                                        $userId = $userData['id'];
+
+                                        $sessionData = new \stdClass();
+                                        foreach ($userData as $key => $value) {
+                                            if ($key !== 'password' && $key !== 'salt') {
+                                                $sessionData->$key = $value;
+                                            }
+                                        }
+
+                                        $saveStmt = $connection->prepare("\n                                            INSERT INTO ndi_session (thid, user_id, monk_id, session_data, status, created_at, updated_at)\n                                            VALUES (?, ?, ?, ?, 'active', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)\n                                            ON DUPLICATE KEY UPDATE\n                                            user_id = ?,\n                                            session_data = ?,\n                                            status = 'active',\n                                            updated_at = CURRENT_TIMESTAMP\n                                        ");
+                                        $saveStmt->execute(array($threadId, $userId, (string)$cid, json_encode($sessionData), $userId, json_encode($sessionData)));
+
+                                        $storage = $authService->getStorage();
+                                        $storage->write($sessionData);
+
+                                        $role = $sessionData->role;
+                                        $redirect = '/dims/public/application/panel1';
+                                        switch($role) {
+                                            case 2:
+                                            case 3:
+                                                $redirect = '/dims/public/application/panel3';
+                                                break;
+                                            case 4:
+                                            case 5:
+                                                $redirect = '/dims/public/application/panel2';
+                                                break;
+                                            case 6:
+                                            case 7:
+                                            case 8:
+                                            case 99:
+                                            case 100:
+                                                $redirect = '/dims/public/application/panel1';
+                                                break;
+                                        }
+
+                                        return new JsonModel([
+                                            'status' => 'authenticated',
+                                            'redirect' => $redirect,
+                                            'role' => $role,
+                                            'message' => 'Login successful'
+                                        ]);
+                                    }
+                                }
+                            }
+                        }
+                    } catch (\Exception $e) {
+                        // Keep returning processing below.
+                    }
+                }
+
                 return new JsonModel([
                     'status' => 'processing',
                     'message' => 'Validating identity...'

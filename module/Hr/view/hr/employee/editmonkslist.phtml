@@ -12,7 +12,7 @@
     <div class="card-body px-3 pb-1">
         <form id="monkForm"
               method="post"
-              enctype="multipart/form-data">
+              enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="<?php $csrfContainer = new \Laminas\Session\Container('global_form_csrf'); if (!isset($csrfContainer->token) || !is_string($csrfContainer->token) || $csrfContainer->token === '') { $csrfContainer->token = bin2hex(random_bytes(32)); } echo $this->escapeHtmlAttr($csrfContainer->token); ?>" />
 
             <h3 class="card-title text-115 text-orange-d4 mb-3">Personal Information</h3>
             <hr color="orange">

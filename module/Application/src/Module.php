@@ -16,15 +16,63 @@ use Laminas\Mvc\MvcEvent;
 
 class Module
 {
+    /**
+     * Write an error to the application log file with a unique reference ID.
+     * Returns the reference ID so it can be passed to the view.
+     */
+    private function logError(string $level, string $message, ?string $file = null, ?int $line = null, ?string $trace = null) : string
+    {
+        $refId   = strtoupper(bin2hex(random_bytes(6))); // e.g. A3F2C1D4E5B6
+        $logDir  = dirname(__DIR__, 3) . '/data/logs';
+        $logFile = $logDir . '/application-error.log';
+        if (! is_dir($logDir)) {
+            @mkdir($logDir, 0750, true);
+        }
+        $entry = sprintf(
+            "[%s] [%s] [REF:%s] %s%s%s\n",
+            date('Y-m-d H:i:s'),
+            $level,
+            $refId,
+            $message,
+            $file !== null ? " | File: {$file}:{$line}" : '',
+            $trace !== null ? "\nTrace:\n{$trace}" : ''
+        );
+        @file_put_contents($logFile, $entry, FILE_APPEND | LOCK_EX);
+        return $refId;
+    }
     public function onBootstrap(MvcEvent $e) : void
     {
         if (function_exists('header_remove')) {
             header_remove('X-Powered-By');
         }
-
-        $app = $e->getApplication();
+        $app          = $e->getApplication();
         $eventManager = $app->getEventManager();
-
+        // Log dispatch/render errors and inject a reference ID into the view
+        foreach ([MvcEvent::EVENT_DISPATCH_ERROR, MvcEvent::EVENT_RENDER_ERROR] as $errorEvent) {
+            $eventManager->attach($errorEvent, function (MvcEvent $event) : void {
+                $exception = $event->getParam('exception');
+                $refId     = 'N/A';
+                if ($exception instanceof \Throwable) {
+                    $refId = $this->logError(
+                        'ERROR',
+                        get_class($exception) . ': ' . $exception->getMessage(),
+                        $exception->getFile(),
+                        $exception->getLine(),
+                        $exception->getTraceAsString()
+                    );
+                } else {
+                    $error = $event->getError();
+                    if ($error) {
+                        $refId = $this->logError('ERROR', (string) $error);
+                    }
+                }
+                // Pass ref ID to the error view model so error/index.phtml can display it
+                $result = $event->getResult();
+                if ($result instanceof \Laminas\View\Model\ViewModel) {
+                    $result->setVariable('error_ref_id', $refId);
+                }
+            }, 100);
+        }
         $eventManager->attach(MvcEvent::EVENT_ROUTE, function (MvcEvent $event) : void {
             $request = $event->getRequest();
             $response = $event->getResponse();
@@ -32,10 +80,8 @@ class Module
             if (! $request instanceof HttpRequest || ! $response instanceof HttpResponse) {
                 return;
             }
-
             $path = (string) $request->getUri()->getPath();
             $isWebhookPath = preg_match('#/(?:dims/public/)?webhook(?:/.*)?$#i', $path) === 1;
-
             $headers = $request->getHeaders();
             $blockedHeaders = [
                 'X-Original-URL',
@@ -43,7 +89,6 @@ class Module
                 'X-Host',
                 'X-HTTP-Method-Override',
             ];
-
             foreach ($blockedHeaders as $headerName) {
                 if (! $isWebhookPath && $headers->has($headerName) && trim((string) $headers->get($headerName)->getFieldValue()) !== '') {
                     $response->setStatusCode(403);
@@ -52,21 +97,18 @@ class Module
                     return;
                 }
             }
-
             if (preg_match('#(?:\.\./|%2e%2e%2f|%2e%2e/|%2f\.\.%2f)#i', $path)) {
                 $response->setStatusCode(403);
                 $response->setContent('Forbidden');
                 $event->stopPropagation(true);
             }
         }, 1000);
-
         $eventManager->attach(MvcEvent::EVENT_FINISH, function (MvcEvent $event) : void {
             $request = $event->getRequest();
             $response = $event->getResponse();
             if (! $request instanceof HttpRequest || ! $response instanceof HttpResponse) {
                 return;
             }
-
             $headers = $response->getHeaders();
             if ($headers->has('X-Powered-By')) {
                 $headers->removeHeader($headers->get('X-Powered-By'));
@@ -133,3 +175,4 @@ class Module
         return include __DIR__ . '/../config/module.config.php';
     }
 }
+

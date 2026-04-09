@@ -12,7 +12,7 @@
 	<div class="col-12">
 		<div class="card dcard">
 			<div class="card-body px-1 px-md-3">
-			<form method="post" id="form" name="form">   
+			<form method="post" id="form" name="form"><input type="hidden" name="csrf_token" value="<?php $csrfContainer = new \Laminas\Session\Container('global_form_csrf'); if (!isset($csrfContainer->token) || !is_string($csrfContainer->token) || $csrfContainer->token === '') { $csrfContainer->token = bin2hex(random_bytes(32)); } echo $this->escapeHtmlAttr($csrfContainer->token); ?>" />   
 					<div class="row">
 						<div class="form-group col-lg-3">
 						<label class="control-label" for="location">Institute</label>

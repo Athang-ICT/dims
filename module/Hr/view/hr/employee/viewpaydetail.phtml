@@ -15,7 +15,7 @@
 <div class="space-12"></div>
 <div class="row">
 	<div class="col-lg-12">	
-		<form data-toggle="validator" method="post" action=""  enctype="multipart/form-data" >    
+		<form data-toggle="validator" method="post" action=""  enctype="multipart/form-data" ><input type="hidden" name="csrf_token" value="<?php $csrfContainer = new \Laminas\Session\Container('global_form_csrf'); if (!isset($csrfContainer->token) || !is_string($csrfContainer->token) || $csrfContainer->token === '') { $csrfContainer->token = bin2hex(random_bytes(32)); } echo $this->escapeHtmlAttr($csrfContainer->token); ?>" />    
 			<div class="row"> 
 				<div class="form-group col-lg-5">
 					<label for="year" class="control-label">Year</label>
