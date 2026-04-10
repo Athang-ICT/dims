@@ -40,6 +40,7 @@ RUN docker-php-ext-configure intl \
     zip \
     intl \
     mysqli \
+    && php -m | grep -E 'gd|intl|zip' \
     && apt-get purge -y --auto-remove \
         libpng-dev \
         libonig-dev \
