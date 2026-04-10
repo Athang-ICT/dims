@@ -13,23 +13,22 @@ LABEL maintainer="DIMS Project" \
 # Set working directory
 WORKDIR /var/www
 
-
-# Install system dependencies and PHP extensions (gd, intl, zip, etc.)
+# Install build dependencies in a distro-agnostic way and compile PHP extensions
 RUN apt-get update && \
     apt-get upgrade -y && \
     apt-get install -y --no-install-recommends \
+        ca-certificates \
         git \
+        zip \
+        unzip \
+        $PHPIZE_DEPS \
         libpng-dev \
-        libjpeg-dev \
-        libfreetype6-dev \
         libonig-dev \
         libxml2-dev \
         libzip-dev \
         libicu-dev \
-        zip \
-        unzip \
         zlib1g-dev && \
-    docker-php-ext-configure gd --with-freetype --with-jpeg && \
+    docker-php-ext-configure intl && \
     docker-php-ext-install \
         pdo_mysql \
         mbstring \
@@ -41,18 +40,26 @@ RUN apt-get update && \
         intl \
         mysqli && \
     apt-get purge -y --auto-remove \
-        libpng-dev \
-        libjpeg-dev \
-        libfreetype6-dev \
+        $PHPIZE_DEPS \
         libonig-dev \
         libxml2-dev \
-        libzip-dev \
-        libicu-dev \
-        zlib1g-dev && \
+        zip && \
+    apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
 # Enable Apache modules
 RUN a2enmod rewrite headers
+
+# Harden Apache and PHP fingerprint exposure
+RUN { \
+    echo 'ServerTokens Prod'; \
+    echo 'ServerSignature Off'; \
+    echo 'TraceEnable Off'; \
+} > /etc/apache2/conf-available/security-hardening.conf \
+    && a2enconf security-hardening \
+    && { \
+        echo 'expose_php=Off'; \
+    } > /usr/local/etc/php/conf.d/security-hardening.ini
 
 # Configure Apache for Laminas
 RUN sed -i 's!/var/www/html!/var/www/public!g' /etc/apache2/sites-available/000-default.conf \
@@ -82,5 +89,9 @@ RUN composer install \
     --no-progress \
     --ignore-platform-reqs \
     --no-scripts
+
+# Expose port
+EXPOSE 80
+
 # Start Apache
 CMD ["apache2-foreground"]
