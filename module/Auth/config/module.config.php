@@ -40,6 +40,10 @@ return [
                 'type'    => Segment::class,
                 'options' => [
                     'route'    => '/webhook[/:action[/:id]]',
+                    'constraints' => [
+                        'action' => '[a-zA-Z][a-zA-Z0-9_-]*',
+                        'id'     => '[a-zA-Z][a-zA-Z0-9_-]*',
+                    ],
                     'defaults' => [
                         'controller' => Controller\NdiController::class,
                         'action'     => 'webhook',
@@ -92,7 +96,6 @@ return [
         // API Endpoints (V1.2)
         'endpoints' => [
             'revoke_suspend' => getenv('NDI_REVOKE_ENDPOINT') ?: 'https://demo-client.bhutanndi.com/issuer/v1/revoke_suspend',
-            'issue_credential' => getenv('NDI_ISSUE_CRED') ?: 'https://demo-client.bhutanndi.com/issuer/v1/issue-credential',
             'connection' => getenv('NDI_CONNECTION') ?: 'https://demo-client.bhutanndi.com/issuer/v1/connection',
             'verifier' => getenv('NDI_VERIFIER_ENDPOINT') ?: 'https://demo-client.bhutanndi.com/verifier/v1',
             'proof_request' => getenv('NDI_PROOF_REQUEST') ?: 'https://demo-client.bhutanndi.com/verifier/v1/proof-request',
@@ -108,11 +111,11 @@ return [
             'cache_ttl' => 3600,
             'refresh_before_expiration' => 300,
         ],
+
         // Webhook configuration (V1.2)
         'webhook' => [
-            // Use a new default ID so NDI does not keep an old registration pointing to /webhook.
-            'id' => getenv('NDI_WEBHOOK_ID') ?: 'ATHANG-DEMIS-STAGING_ND-88',
-            'url' => getenv('NDI_WEBHOOK_URL') ?: 'https://5b0c-150-228-179-176.ngrok-free.app/dims/public/ndi/webhook',
+            'id' => getenv('NDI_WEBHOOK_ID') ?: 'ATHANG-DEMIS-STAGING_NDI_LOGIN_V4',
+            'url' => getenv('NDI_WEBHOOK_URL') ?: 'https://522b-103-78-116-142.ngrok-free.app/webhook',
             'authentication' => [
                 'type' => 'OAuth2',
                 'version' => getenv('NDI_WEBHOOK_AUTH_VERSION') ?: 'v2',
@@ -124,12 +127,14 @@ return [
             'retry_attempts' => 10,
             'retry_delay' => 2,
         ],
+
         // NATS Configuration (V1.2)
         'nats' => [
             'url' => getenv('NATS_URL') ?: 'wss://natsdemoclient.bhutanndi.com',
             'seed' => getenv('NATS_SEED'),
             'enabled' => getenv('NATS_ENABLED') ?: false,
         ],
+
         // Request configuration
         'request' => [
             'timeout' => 30,

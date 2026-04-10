@@ -75,7 +75,7 @@ class AuthController extends AbstractActionController
             if(filter_var($data['username'], FILTER_VALIDATE_EMAIL)):
                 $identitycolumn = "email";
             else:
-                $identitycolumn = "mobile";
+                $identitycolumn = "Student ID";
             endif;
             $authAdapter = new AuthAdapter($this->dbAdapter,
                                            'sys_users', // there is a method setTableName to do the same
@@ -83,21 +83,8 @@ class AuthController extends AbstractActionController
                                            'password', // there is a method setCredentialColumn to do the same
                                            "SHA1(CONCAT('$staticSalt', ?, salt))" // setCredentialTreatment(parametrized string) 'MD5(?)'
                                           );            
-            // Strict input validation for username
-$username = trim($data['username']);
-// Reject usernames with directory traversal or dangerous characters
-if (preg_match('/[\\\/\0\?%\*:|"<>]/', $username)) {
-    $this->flashMessenger()->addMessage("error^ Invalid characters in username.");
-    return $this->redirect()->toRoute('auth', array('action' => 'login'));
-}
-$isEmail = filter_var($username, FILTER_VALIDATE_EMAIL);
-$isMobile = preg_match('/^[0-9]{8,15}$/', $username); // Adjust length as needed
-if (!$isEmail && !$isMobile) {
-    $this->flashMessenger()->addMessage("error^ Invalid username format. Please use a valid email or mobile number.");
-    return $this->redirect()->toRoute('auth', array('action' => 'login'));
-}
-$authAdapter->setIdentity($username)
-            ->setCredential($data['password']);
+            $authAdapter->setIdentity($data['username'])
+                        ->setCredential($data['password']);
             $authService = new AuthenticationService();
             $result = $authService->authenticate($authAdapter);
             // echo '<pre>'; print_r($data); 
@@ -249,29 +236,12 @@ $authAdapter->setIdentity($username)
     public function forgotpwdAction()
     {
         $captcha = new AuthForm();
-        $csrfContainer = new SessionContainer('auth_forgotpwd_csrf');
-        if (!isset($csrfContainer->token) || !is_string($csrfContainer->token) || $csrfContainer->token === '') {
-            $csrfContainer->token = bin2hex(random_bytes(32));
-        }
 
         if ($this->getRequest()->isPost()) {
             $form = $this->getRequest()->getPost();
-            $submittedToken = (string) $form->get('csrf_token', '');
-            if (!hash_equals($csrfContainer->token, $submittedToken)) {
-                $csrfContainer->token = bin2hex(random_bytes(32));
-                $this->flashMessenger()->addMessage("error^ Invalid or missing CSRF token. Please try again.");
-                return $this->redirect()->toRoute('auth', array('action' => 'forgotpwd'));
-            }
-            $csrfContainer->token = bin2hex(random_bytes(32));
             $captcha->setData($form);
-            // Strict input validation for email
-$email = trim($form['email']);
-if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    $this->flashMessenger()->addMessage('error^ Invalid email format.');
-    return $this->redirect()->toRoute('auth', array('action' => 'forgotpwd'));
-}
-if ($captcha->isValid()) {
-                $userDtls = $this->getDefinedTable(Administration\UsersTable::class)->get(array('email' => $email));
+            if ($captcha->isValid()) {
+                $userDtls = $this->getDefinedTable(Administration\UsersTable::class)->get(array('email' => $form['email']));
                 if(sizeof($userDtls) == 0){
                     $this->flashMessenger()->addMessage('error^ This email is not registered with any of the users in the system.');
                     return $this->redirect()->toRoute('auth', array('action' => 'forgotpwd'));
@@ -283,7 +253,7 @@ if ($captcha->isValid()) {
 					$recovery_stamp = rtrim(strtr(base64_encode($row['email']."***".$expiry_time), '+/', '-_'), '=');
 					
                     $recovery_link = "<div style='font-family: Arial, sans-serif; line-height: 19px; color: #444444; font-size: 13px; text-align: center;'>
-						<a href='https://dratshang.org/public/auth/amendpwd/".$recovery_stamp."' style='color: #ffffff; text-decoration: none; margin: 0px; text-align: center; vertical-align: baseline; border: 4px solid #1e7e34; padding: 4px 9px; font-size: 15px; line-height: 21px; background-color: #218838;'>&nbsp; Reset Password &nbsp;</a>
+						<a href='https://erp.bhutanpost.bt/public/auth/amendpwd/".$recovery_stamp."' style='color: #ffffff; text-decoration: none; margin: 0px; text-align: center; vertical-align: baseline; border: 4px solid #1e7e34; padding: 4px 9px; font-size: 15px; line-height: 21px; background-color: #218838;'>&nbsp; Reset Password &nbsp;</a>
 					</div>";
 					
                     $notify_msg = "You have requested for password recovery. Please click on password recovery link below to reset your password: <br><br>".$recovery_link.
@@ -291,7 +261,7 @@ if ($captcha->isValid()) {
                     $mail = array(
                         'email'    => $row['email'],
                         'name'     => $row['name'],
-                        'subject'  => 'Dratshang-DIMS: Password Recovery', 
+                        'subject'  => 'BhutanPost-ERP: Password Recovery', 
                         'message'  => $notify_msg,
                         'cc_array' => [],
                     );
@@ -305,7 +275,7 @@ if ($captcha->isValid()) {
                 return $this->redirect()->toRoute('auth', array('action' => 'forgotpwd'));
             }
         }
-        $ViewModel = new ViewModel(array('title' => 'Forgot Password','captcha'=>$captcha, 'csrfToken' => $csrfContainer->token));
+        $ViewModel = new ViewModel(array('title' => 'Forgot Password','captcha'=>$captcha));
         $ViewModel->setTerminal(false);
         return $ViewModel;
     }
