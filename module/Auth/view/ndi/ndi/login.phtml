@@ -280,7 +280,10 @@
     </div>
 </div>
 <script>
+    // Set polling start time
+    window.pollStartTime = null;
 $(document).ready(function() {
+        window.pollStartTime = Date.now();
     $('.js-link-btn, .js-link-image').on('click', function () {
         var target = $(this).data('href');
         if (target) {
@@ -311,6 +314,17 @@ $(document).ready(function() {
     }
 
     function pollLoginStatus() {
+            /**MAXIMUM TIME LIMIT to LOGIN */
+            var elapsed = Date.now() - window.pollStartTime;
+            if (elapsed > 45000) { // 45 seconds = 45000 ms
+                $('#wait-banner').hide();
+                showNotification('Login timed out. Please make sure that you are Registered in the system.', true, 5000);
+                setTimeout(function() {
+                    window.location.href = '<?php echo $this->url('auth', ['action' => 'login']); ?>';
+                }, 5500);
+                return;
+            }
+            /**MAXIMUM TIME LIMIT end */
         if (!reqThreadId) {
             console.log('No reqThreadId, skipping poll');
             return;
@@ -328,7 +342,7 @@ $(document).ready(function() {
                 if (data && data.status) {
                     console.log('Login status:', data.status);
                     if (data.status === 'authenticated') {
-                        $('#wait-banner').html('<div class="status-spinner"></div><div>Verifying...</div>');
+                        $('#wait-banner').html('<div class="status-spinner"></div><div>' + data.status + '</div>');
                         showNotification('Welcome! Login successful.', false, 2000);
                         
                         // Use role-based redirect
@@ -357,7 +371,7 @@ $(document).ready(function() {
                             }
                         }, 5500);
                     } else {
-                        // Still processing - poll again
+                        $('#wait-banner').html('<div class="status-spinner"></div><div>' + data.status + '</div>');
                         console.log('Status is:', data.status, '- polling again in 2 seconds');
                         setTimeout(pollLoginStatus, 2000);
                     }

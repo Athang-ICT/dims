@@ -569,14 +569,8 @@ class NdiController extends AbstractActionController
                                             'role' => $role,
                                             'message' => 'Login successful'
                                         ]);
-                                    }
+                                    } 
                                 }
-                                // Always redirect to login page if user not found
-                                $redirect = '/dims/public/ndi/login';
-                                return new JsonModel([
-                                    'status' => 'failed',
-                                    'message' => 'User not found for provided credentials.'
-                                ]);
                             }
                         }
                     } catch (\Exception $e) {
