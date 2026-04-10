@@ -3,6 +3,7 @@
  * NOTE: This file is ignored from Git by default with the .gitignore included
  * in laminas-mvc-skeleton. This is a good practice, as it prevents sensitive
  * credentials from accidentally being committed into version control.
+ * replicate this file as local.php and fill in the values for your local environment.
  */
 use Laminas\DB\Adapter;
 
