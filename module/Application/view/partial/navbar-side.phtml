@@ -10,11 +10,19 @@
 	$getAction = null;
 	$getResource = null;
 	if ($routeHelper && method_exists($routeHelper, 'getMatchedRouteName')) {
-		$getRoute = $routeHelper->getMatchedRouteName();
-		$getAction = $routeHelper->getParam('action');
-		$arr = explode('/', $getRoute);
-		$getRoute = $arr[0];
-		$getResource = $this->getresource_helper($getRoute);
+		$matchedRoute = $routeHelper->getMatchedRouteName();
+		if ($matchedRoute) {
+			$getRoute = $matchedRoute;
+			$getAction = $routeHelper->getParam('action');
+			$arr = explode('/', $getRoute);
+			$getRoute = $arr[0];
+			$getResource = $this->getresource_helper($getRoute);
+		} else {
+			// Fallback: route not available
+			$getRoute = 'unknown';
+			$getAction = null;
+			$getResource = null;
+		}
 	}
 ?> 
 <div id="sidebar" class="sidebar sidebar-fixed expandable sidebar-light">
