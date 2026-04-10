@@ -5,12 +5,18 @@
  */
 ?>
 <?php 
-	$getRoute = $this->getroute_helper()->getMatchedRouteName();
-	$getAction = $this->getroute_helper()->getParam('action');
-	$arr = explode('/', $getRoute);
-	$getRoute = $arr[0];
-	$getResource = $this->getresource_helper($getRoute);
-?>	
+	$routeHelper = $this->getroute_helper();
+	$getRoute = null;
+	$getAction = null;
+	$getResource = null;
+	if ($routeHelper && method_exists($routeHelper, 'getMatchedRouteName')) {
+		$getRoute = $routeHelper->getMatchedRouteName();
+		$getAction = $routeHelper->getParam('action');
+		$arr = explode('/', $getRoute);
+		$getRoute = $arr[0];
+		$getResource = $this->getresource_helper($getRoute);
+	}
+?> 
 <div id="sidebar" class="sidebar sidebar-fixed expandable sidebar-light">
 	<div class="sidebar-inner">
 		<div class="ace-scroll flex-grow-1" data-ace-scroll="{}">
