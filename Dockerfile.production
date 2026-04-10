@@ -13,59 +13,44 @@ LABEL maintainer="DIMS Project" \
 # Set working directory
 WORKDIR /var/www
 
-# Install build dependencies in a distro-agnostic way and compile PHP extensions
+# Install system dependencies
 RUN apt-get update && \
     apt-get upgrade -y && \
     apt-get install -y --no-install-recommends \
-        ca-certificates \
         git \
-        zip \
-        unzip \
-        $PHPIZE_DEPS \
         libpng-dev \
         libonig-dev \
         libxml2-dev \
         libzip-dev \
         libicu-dev \
-        zlib1g-dev && \
-    docker-php-ext-configure intl && \
-    docker-php-ext-install \
-        pdo_mysql \
-        mbstring \
-        exif \
-        pcntl \
-        bcmath \
-        gd \
         zip \
-        intl \
-        mysqli && \
-    apt-get purge -y --auto-remove \
-        $PHPIZE_DEPS \
+        unzip \
+        zlib1g-dev && \
+    rm -rf /var/lib/apt/lists/*
+
+# Install PHP extensions
+RUN docker-php-ext-configure intl \
+    && docker-php-ext-install \
+    pdo_mysql \
+    mbstring \
+    exif \
+    pcntl \
+    bcmath \
+    gd \
+    zip \
+    intl \
+    mysqli \
+    && apt-get purge -y --auto-remove \
         libpng-dev \
         libonig-dev \
         libxml2-dev \
         libzip-dev \
         libicu-dev \
         zlib1g-dev \
-        git \
-        zip \
-        unzip && \
-    apt-get clean && \
-    rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/*
 
 # Enable Apache modules
 RUN a2enmod rewrite headers
-
-# Harden Apache and PHP fingerprint exposure
-RUN { \
-    echo 'ServerTokens Prod'; \
-    echo 'ServerSignature Off'; \
-    echo 'TraceEnable Off'; \
-} > /etc/apache2/conf-available/security-hardening.conf \
-    && a2enconf security-hardening \
-    && { \
-        echo 'expose_php=Off'; \
-    } > /usr/local/etc/php/conf.d/security-hardening.ini
 
 # Configure Apache for Laminas
 RUN sed -i 's!/var/www/html!/var/www/public!g' /etc/apache2/sites-available/000-default.conf \
@@ -95,6 +80,10 @@ RUN composer install \
     --no-progress \
     --ignore-platform-reqs \
     --no-scripts
+
+# Remove tooling not required at runtime
+RUN apt-get purge -y --auto-remove git zip unzip \
+    && rm -rf /var/lib/apt/lists/*
 
 # Expose port
 EXPOSE 80
