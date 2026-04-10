@@ -1,9 +1,7 @@
 <?php
 /**
  * Local Configuration Override 
- * This configuration override file is for overriding environment-specific and
- * security-sensitive configuration information. Copy this file without the
- * .dist extension at the end and populate values as needed.
+ * This configuration override file is for overriding environment-specific 
  * NOTE: This file is ignored from Git by default with the .gitignore included
  * REMEMBER: Do not commit this file to version control if it contains sensitive information!
 */
