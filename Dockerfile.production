@@ -13,68 +13,7 @@ LABEL maintainer="DIMS Project" \
 # Set working directory
 WORKDIR /var/www
 
-# Install system dependencies
-RUN apt-get update && \
-    apt-get upgrade -y && \
-    apt-get install -y --no-install-recommends \
-        git \
-        libpng-dev \
-        libonig-dev \
-        libxml2-dev \
-        libzip-dev \
-        libicu-dev \
-        zip \
-        unzip \
-        zlib1g-dev && \
-    rm -rf /var/lib/apt/lists/*
 
-# Install PHP extensions
-RUN docker-php-ext-configure intl \
-    && docker-php-ext-install \
-    pdo_mysql \
-    mbstring \
-    exif \
-    pcntl \
-    bcmath \
-    gd \
-    zip \
-    intl \
-    mysqli \
-    && php -m | grep -E 'gd|intl|zip' \
-    && apt-get purge -y --auto-remove \
-        libpng-dev \
-        libonig-dev \
-        libxml2-dev \
-        libzip-dev \
-        libicu-dev \
-        zlib1g-dev \
-    && rm -rf /var/lib/apt/lists/*
-
-# Enable Apache modules
-RUN a2enmod rewrite headers
-
-# Configure Apache for Laminas
-RUN sed -i 's!/var/www/html!/var/www/public!g' /etc/apache2/sites-available/000-default.conf \
-    && echo '<Directory /var/www/public>\n\
-    Options Indexes FollowSymLinks\n\
-    AllowOverride All\n\
-    Require all granted\n\
-</Directory>' >> /etc/apache2/sites-available/000-default.conf
-
-# Install Composer
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
-
-# Copy application files
-COPY . /var/www
-
-# Set permissions
-RUN mkdir -p /var/www/data/cache /var/www/data/uploads \
-    && chown -R www-data:www-data /var/www \
-    && chmod -R 755 /var/www/public \
-    && chmod -R 777 /var/www/data/cache /var/www/data/uploads
-
-# Install dependencies
-RUN composer install \
 # Install system dependencies and PHP extensions (gd, intl, zip, etc.)
 RUN apt-get update && \
     apt-get upgrade -y && \
@@ -111,5 +50,37 @@ RUN apt-get update && \
         libicu-dev \
         zlib1g-dev && \
     rm -rf /var/lib/apt/lists/*
+
+# Enable Apache modules
+RUN a2enmod rewrite headers
+
+# Configure Apache for Laminas
+RUN sed -i 's!/var/www/html!/var/www/public!g' /etc/apache2/sites-available/000-default.conf \
+    && echo '<Directory /var/www/public>\n\
+    Options Indexes FollowSymLinks\n\
+    AllowOverride All\n\
+    Require all granted\n\
+</Directory>' >> /etc/apache2/sites-available/000-default.conf
+
+# Install Composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+# Copy application files
+COPY . /var/www
+
+# Set permissions
+RUN mkdir -p /var/www/data/cache /var/www/data/uploads \
+    && chown -R www-data:www-data /var/www \
+    && chmod -R 755 /var/www/public \
+    && chmod -R 777 /var/www/data/cache /var/www/data/uploads
+
+# Install dependencies
+RUN composer install \
+    --no-dev \
+    --optimize-autoloader \
+    --prefer-dist \
+    --no-progress \
+    --ignore-platform-reqs \
+    --no-scripts
 # Start Apache
 CMD ["apache2-foreground"]
