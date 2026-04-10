@@ -75,19 +75,41 @@ RUN mkdir -p /var/www/data/cache /var/www/data/uploads \
 
 # Install dependencies
 RUN composer install \
-    --no-dev \
-    --optimize-autoloader \
-    --prefer-dist \
-    --no-progress \
-    --ignore-platform-reqs \
-    --no-scripts
-
-# Remove tooling not required at runtime
-RUN apt-get purge -y --auto-remove git zip unzip \
-    && rm -rf /var/lib/apt/lists/*
-
-# Expose port
-EXPOSE 80
-
+# Install system dependencies and PHP extensions (gd, intl, zip, etc.)
+RUN apt-get update && \
+    apt-get upgrade -y && \
+    apt-get install -y --no-install-recommends \
+        git \
+        libpng-dev \
+        libjpeg-dev \
+        libfreetype6-dev \
+        libonig-dev \
+        libxml2-dev \
+        libzip-dev \
+        libicu-dev \
+        zip \
+        unzip \
+        zlib1g-dev && \
+    docker-php-ext-configure gd --with-freetype --with-jpeg && \
+    docker-php-ext-install \
+        pdo_mysql \
+        mbstring \
+        exif \
+        pcntl \
+        bcmath \
+        gd \
+        zip \
+        intl \
+        mysqli && \
+    apt-get purge -y --auto-remove \
+        libpng-dev \
+        libjpeg-dev \
+        libfreetype6-dev \
+        libonig-dev \
+        libxml2-dev \
+        libzip-dev \
+        libicu-dev \
+        zlib1g-dev && \
+    rm -rf /var/lib/apt/lists/*
 # Start Apache
 CMD ["apache2-foreground"]
