@@ -164,9 +164,7 @@ $authAdapter->setIdentity($username)
                             if ($row) {
                                 if ($row['status'] === 'failed' && $row['error_message']) {
                                     $this->flashMessenger()->addMessage("warning^ NDI Credential Issue: " . htmlspecialchars($row['error_message']) . " Please contact administrator.");
-                                } elseif ($row['status'] === 'issued') {
-                                    $this->flashMessenger()->addMessage("success^ Your NDI credential has been successfully issued!");
-                                }
+                                } 
                             }
                         } catch (\Exception $e) {
                             // Silently fail - don't break login on database error
