@@ -4,281 +4,58 @@
  * APL-DIMS(enhancement)-2025
  */
 ?>
-<style>
-    html, body {
-        height: 100%;
-        margin: 0;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-		background: none;
-    }
-    .centered-container {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        width: 100%;
-        max-width: 600px;
-        padding: 20px;
-    }
-    .container-content {
-        width: 100%;
-        background-color: #FFFFFF;
-        padding: 20px;
-        border-radius: 10px;
-        box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        text-align: center;
-    }
-    .partition {
-        width: 100%;
-        height: 1px;
-        background-color: #000; /* Adjust color as needed */
-    }
-    .NDI-QR {
-        width: 200px;
-        height: 200px;
-        background-color: #F8F8F8;
-    }
-    .btn-custom {
-        width: 158px;
-        height: 30px;
-        background-color: #5AC994;
-        color: #FFFFFF;
-        font-size: 12px;
-        justify-content: center;
-        border-radius: 30px;
-        border: none;
-        display: flex;
-        align-items: center;
-        padding: 0 10px;
-        margin: 10px 0;
-    }
-    .btn-custom img {
-        height: 20px;
-        margin-left: 10px;
-    }
-    .small-img-download {
-        width: 120px;
-        height: 39px;
-        cursor: pointer;
-    }
-    .small-img {
-        width: 20px;
-        height: auto;
-    }
-    .light-text {
-        color: #999;
-    }
-    .hide-on-mobile {
-        display: block;
-    }
-    .show-on-mobile {
-        display: none;
-    }
-    .status-banner {
-        width: 100%;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 10px 12px;
-        margin: -5px 0 20px 0;
-        background: #fff6e6;
-        border: 1px solid #f0c36d;
-        border-radius: 8px;
-        color: #8a6d3b;
-        font-weight: 600;
-        font-size: 13px;
-        box-sizing: border-box;
-    }
-    .status-spinner {
-        width: 16px;
-        height: 16px;
-        border: 3px solid #f0c36d;
-        border-top-color: transparent;
-        border-radius: 50%;
-        animation: spin 1s linear infinite;
-        flex-shrink: 0;
-    }
-    .status-detail {
-        width: 100%;
-        margin: 0 0 12px 0;
-        padding: 10px 12px;
-        background: #f7f9fb;
-        border: 1px solid #d9e2ec;
-        border-radius: 8px;
-        color: #2f3b52;
-        font-size: 12px;
-        line-height: 1.4;
-        white-space: pre-wrap;
-        word-break: break-word;
-        box-sizing: border-box;
-    }
-    @keyframes spin {
-        0% { transform: rotate(0deg); }
-        100% { transform: rotate(360deg); }
-    }
-	.notification {
-        position: fixed;
-        bottom: 20px;
-        right: 20px;
-        color: #FFFFFF;
-        padding: 10px 20px;
-        border-radius: 5px;
-        box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2);
-        display: none;
-        z-index: 1000;
-    }
-    .notification-success {
-        background-color: #5AC994;
-    }
-    .notification-error {
-        background-color: #FF6F6F;
-    }
-    .ndi-title {
-        font-size: 18px;
-    }
-    .scan-title {
-        font-size: 18px;
-        margin-bottom: 20px;
-    }
-    .qr-wrapper {
-        position: relative;
-        border: 1px solid #5AC994;
-        padding: 1px;
-        display: inline-block;
-        margin-bottom: 20px;
-    }
-    .qr-loader {
-        width: 200px;
-        height: 200px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background-color: #F8F8F8;
-        color: #5AC994;
-        font-weight: 600;
-        font-size: 14px;
-    }
-    .qr-image {
-        display: none;
-        width: 200px;
-        height: 200px;
-    }
-    .qr-overlay {
-        display: none;
-        position: absolute;
-        width: 40px;
-        height: 40px;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-    }
-    .instructions {
-        margin-bottom: 20px;
-    }
-    .instructions-list {
-        text-align: left;
-    }
-    .mobile-only-content {
-        display: none;
-    }
-    .wait-banner {
-        display: none;
-    }
-    .guide-wrap {
-        margin-bottom: 20px;
-    }
-    .download-wrap {
-        margin-bottom: 30px;
-    }
-    .download-links {
-        display: flex;
-        justify-content: space-between;
-        gap: 10px;
-    }
-    .back-link-wrap {
-        display: flex;
-        justify-content: space-between;
-    }
-    .js-link-btn,
-    .js-link-image {
-        cursor: pointer;
-    }
-    .accent-green {
-        color: #5AC994;
-    }
-    .underline-link {
-        text-decoration: underline;
-    }
-    @media (max-width: 600px) {
-        .container-content {
-            padding: 10px;
-        }
-        .btn-custom {
-            width: 100%;
-            font-size: 12px;
-        }
-        .hide-on-mobile {
-            display: none;
-        }
-        .show-on-mobile {
-            display: block;
-        }
-		.light-text {
-		   font-size: 12px;
-		}
-    }
-</style>
-<div class="centered-container">
-    <div class="container-content">
-        <h2 class="text-warning-d1 ndi-title">
-            Dratshang <span class="text-20 text-dark-l1">EMIS</span>
+<div style="background:#fff;border-radius:32px;box-shadow:0 4px 32px rgba(90,201,148,0.10);width:420px;max-width:95vw;padding:40px 32px 32px 32px;display:flex;flex-direction:column;align-items:center;margin:40px auto;">
+        <h2 class="text-warning-d1 ndi-title" style="margin-bottom:0;font-size:1.5rem;">
+            Dratshang <span class="text-20 text-dark-l1" style="font-size:1.6rem;">DIMS</span>
         </h2>
-        <div class="partition"></div>
-        <div><p class="scan-title">Scan with <span class="accent-green">Bhutan NDI</span> Wallet</p></div>
-        <div class="qr-wrapper">
-            <div id="qr-loader" class="qr-loader">
-                Generating QR...
-            </div>
-            <img id="qr-image" class="qr-image" src="" alt="QR Code">
-            <img id="qr-overlay" class="qr-overlay" src="<?php echo $this->basePath() . '/images/NDI-DOX/ndilogo.png';?>" alt="Logo">
+        <div class="partition" style="margin-bottom:0;"></div>
+        <div style="margin-bottom:30px;">
+            <p class="scan-title small-scan-title" style="margin:0;">Scan with <span style="color:#5AC994;">Bhutan NDI</span> Wallet</p>
         </div>
-        <div class="light-text instructions">
-            <ol class="instructions-list">
-                <li>Open Bhutan NDI Wallet on your phone</li>
-               <li>Tap the Scan button located on the menu bar <img class="small-img" src="<?php echo $this->basePath() . '/images/NDI-DOX/scanicon.png';?>" alt="Logo"><br>
-                and capture code </li>
+        <!-- Deeplink button: only visible on mobile -->
+        <div id="deeplink-section" class="mobile-only" style="margin-bottom:30px;">
+            <a id="deeplink-link" href="#" class="deeplink-btn">Open Bhutan NDI Wallet</a>
+        </div>
+        <div style="width:200px;height:200px;display:flex;align-items:center;justify-content:center;background:#fff;border:2px solid #5AC994;border-radius:16px;margin:0 auto 30px auto;position:relative;">
+            <div id="qr-loader" style="position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:16px;color:#A1A0A0;background:#fff;border-radius:16px;z-index:2;">Generating QR...</div>
+            <img id="qr-image" src="" alt="QR Code" style="display:none;width:180px;height:180px;z-index:1;">
+            <img id="qr-overlay" src="<?php echo $this->basePath() . '/images/Logos and Icons/QRlogo.svg';?>" alt="Logo" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:40px;height:40px;z-index:3;background:#fff;border-radius:50%;padding:2px;">
+        </div>
+        <div style="color:#A1A0A0;font-size:16px;text-align:left;width:100%;max-width:320px;margin:0 auto 30px auto;">
+            <ol style="padding-left:20px;margin:0;">
+                <li>Open Bhutan NDI Wallet on your phone (or tap the button above)</li>
+                <li>Tap the Scan button <img src="<?php echo $this->basePath() . '/images/Logos and Icons/scaniconimg.svg';?>" alt="Scan Icon" style="height:20px;width:20px;vertical-align:middle;"> located on the menu bar and scan the QR code</li>
             </ol>
         </div>
-        <div class="mobile-only-content">
-            <p>Open Bhutan NDI Wallet <a id="deeplink-link" class="underline-link" href="#">here</a></p>
-        </div>
-        <div id="wait-banner" class="status-banner wait-banner">
+        <div id="wait-banner" class="status-banner wait-banner" style="color:#FFD600;">
             <div class="status-spinner"></div>
             <div>Waiting for proof share...</div>
         </div>
-        <div class="guide-wrap">
-            <button type="button" class="btn-custom js-link-btn" data-href="https://www.youtube.com/watch?v=I6idRDRu-5Y">
-                Watch video guide <img src="<?php echo $this->basePath() . '/images/NDI-DOX/watchvideo.png';?>" alt="Logo">
+            <button type="button" class="js-link-btn small-guide-btn" data-href="https://www.youtube.com/watch?v=I6idRDRu-5Y" style="margin-bottom:30px;">
+                <span>Watch video guide</span>
+                <img src="<?php echo $this->basePath() . '/images/Logos and Icons/PlayButton.svg';?>" alt="Guide" style="height:18px;width:18px;">
             </button>
+        <div style="font-size:15px;color:#A1A0A0;margin-bottom:10px;text-align:center;">
+            Don’t have the Bhutan NDI Wallet? <a href="https://play.google.com/store/search?q=bhutan%20ndi&c=apps&hl=en_IN&gl=US" style="color:#5AC994;font-weight:600;text-decoration:none;">Download Now!</a>
         </div>
-        <div class="download-wrap">
-            <label>Download Now!</label>
-            <div class="download-links">
-                <img class="small-img-download js-link-image" src="<?php echo $this->basePath() . '/images/NDI-DOX/PlayStore.png';?>" alt="Download for android" data-href="https://play.google.com/store/search?q=bhutan%20ndi&c=apps&hl=en_IN&gl=US">
-                <img class="small-img-download js-link-image" src="<?php echo $this->basePath() . '/images/NDI-DOX/AppStore.png';?>" alt="Download for apple" data-href="https://apps.apple.com/in/app/bhutan-ndi/id1645493166">
+        <div style="display:flex;justify-content:center;gap:12px;margin-bottom:30px;">
+            <a href="https://play.google.com/store/search?q=bhutan%20ndi&c=apps&hl=en_IN&gl=US" target="_blank"><img src="<?php echo $this->basePath() . '/images/Logos and Icons/PlayStore.png';?>" alt="Google Play" style="height:44px;width:auto;"></a>
+            <a href="https://apps.apple.com/in/app/bhutan-ndi/id1645493166" target="_blank"><img src="<?php echo $this->basePath() . '/images/Logos and Icons/AppStore.png';?>" alt="App Store" style="height:44px;width:auto;"></a>
+        </div>
+        <div style="width:100%;border-top:1px solid #eee;margin-bottom:30px;"></div>
+        <div style="text-align:center;margin-bottom:10px;">
+            <div class="small-support-title">Get Support</div>
+            <div style="display:flex;align-items:center;justify-content:center;gap:18px;font-size:15px;color:#222;">
+                <span style="display:flex;align-items:center;gap:6px;"><img src="<?php echo $this->basePath() . '/images/Logos and Icons/Mail.svg';?>" alt="Email" style="height:18px;width:18px;"> ndifeedback@bhutanndi.bt</span>
+                <span style="display:flex;align-items:center;gap:6px;"><img src="<?php echo $this->basePath() . '/images/Logos and Icons/Call.svg';?>" alt="Phone" style="height:18px;width:18px;"> 1199</span>
             </div>
         </div>
-        <div class="back-link-wrap">
-            <a href="<?php echo $this->url('auth', ['action' => 'login']); ?>">Back to Login</a>
+        <div style="margin-top:24px;text-align:center;width:100%;">
+            <a href="<?php echo $this->url('auth', ['action' => 'login']); ?>" style="display:inline-block;padding:10px 32px;border-radius:20px;border:1px solid #5AC994;color:#5AC994;font-size:16px;font-weight:500;text-decoration:none;transition:background 0.2s, color 0.2s;">Back to Login</a>
         </div>
-		<div id="notification" class="notification"></div> 
+            <div id="notification" class="notification" style="min-width:220px;max-width:450px;text-align:left;display:none;font-size:15px;padding:10px 18px;border-radius:8px;margin:0;vertical-align:middle;position:fixed;right:48px;bottom:48px;box-shadow:0 2px 8px rgba(244,67,54,0.08);z-index:1000;"></div>
     </div>
-</div>
+
 <script>
     // Set polling start time
     window.pollStartTime = null;
@@ -293,9 +70,6 @@ $(document).ready(function() {
 
     var checkLoginStatusUrl = '<?php echo $this->url('ndi', array('action' => 'checkLoginStatus'));?>';
     var loginDataUrl = '<?php echo $this->url('ndi', array('action' => 'logindata'));?>';
-
-    console.log('checkLoginStatusUrl:', checkLoginStatusUrl);
-    console.log('loginDataUrl:', loginDataUrl);
 
     var accessToken = null;
     var reqThreadId = null;
@@ -314,57 +88,41 @@ $(document).ready(function() {
     }
 
     function pollLoginStatus() {
-            /**MAXIMUM TIME LIMIT to LOGIN */
-            var elapsed = Date.now() - window.pollStartTime;
-            if (elapsed > 45000) { // 45 seconds = 45000 ms
-                $('#wait-banner').hide();
-                showNotification('Login timed out. Please make sure that you are Registered in the system.', true, 5000);
-                setTimeout(function() {
-                    window.location.href = '<?php echo $this->url('auth', ['action' => 'login']); ?>';
-                }, 5500);
-                return;
-            }
-            /**MAXIMUM TIME LIMIT end */
-        if (!reqThreadId) {
-            console.log('No reqThreadId, skipping poll');
+        var elapsed = Date.now() - window.pollStartTime;
+        if (elapsed > 45000) {
+            $('#wait-banner').hide();
+            showNotification('Login timed out!. Please make sure that you are Registered in the system.', true, 5000);
+            setTimeout(function() {
+                window.location.href = '<?php echo $this->url('auth', ['action' => 'login']); ?>';
+            }, 5500);
             return;
         }
-        console.log('Polling login status with threadId:', reqThreadId);
+        if (!reqThreadId) {
+            return;
+        }
         $.ajax({
             url: checkLoginStatusUrl,
             type: 'POST',
-            data: {
-                threadId: reqThreadId
-            },
+            data: { threadId: reqThreadId },
             dataType: 'json',
             success: function(data) {
-                console.log('Login status response:', data);
                 if (data && data.status) {
-                    console.log('Login status:', data.status);
                     if (data.status === 'authenticated') {
                         $('#wait-banner').html('<div class="status-spinner"></div><div>' + data.status + '</div>');
                         showNotification('Welcome! Login successful.', false, 2000);
-                        
-                        // Use role-based redirect
                         var redirectUrl = data.redirect || '/dims/public/application';
-                        console.log('Redirecting to:', redirectUrl);
-                        
-                        setTimeout(function() {
-                            window.location.href = redirectUrl;
-                        }, 2000);
+                        setTimeout(function() { window.location.href = redirectUrl; }, 2000);
                     } else if (data.status === 'blocked') {
                         $('#wait-banner').hide();
                         showNotification(data.message, true, 5000);
-                        setTimeout(function() {
-                            location.reload();
-                        }, 5500);
+                        setTimeout(function() { location.reload(); }, 5500);
                     } else if (data.status === 'failed') {
                         $('#wait-banner').html('<div class="status-spinner"></div><div>Verifying...</div>');
-                        var errorMsg = data.message ;
+                        var errorMsg = data.message;
                         showNotification(errorMsg, true, 2000);
                         var redirectUrl = data.redirect || '/dims/public/auth/login';
                         setTimeout(function() {
-                                    if (redirectUrl) {
+                            if (redirectUrl) {
                                 window.location.href = redirectUrl;
                             } else {
                                 location.reload();
@@ -372,56 +130,42 @@ $(document).ready(function() {
                         }, 5500);
                     } else {
                         $('#wait-banner').html('<div class="status-spinner"></div><div>' + data.status + '</div>');
-                        console.log('Status is:', data.status, '- polling again in 2 seconds');
                         setTimeout(pollLoginStatus, 2000);
                     }
                 } else {
-                    console.log('No status in response, polling again');
                     setTimeout(pollLoginStatus, 2000);
                 }
             },
-            error: function(xhr, status, error) {
-                console.error('Error checking login status:', status, error);
-                setTimeout(pollLoginStatus, 2000);
-            }
+            error: function() { setTimeout(pollLoginStatus, 2000); }
         });
     }
 
     function startLogin() {
         $('#qr-loader').show();
         $('#qr-image, #qr-overlay').hide();
+        // Show deeplink button only on mobile
         if (isMobileDevice()) {
-            $('.mobile-only-content').show();
+            $('#deeplink-section').show();
+        } else {
+            $('#deeplink-section').hide();
         }
         $.ajax({
             url: loginDataUrl,
             type: 'POST',
             dataType: 'json',
             success: function(res) {
-                console.log('Login data response:', res);
                 if (res && res.success) {
                     accessToken = res.accessToken;
                     reqThreadId = res.reqThreadId;
-                    console.log('Got threadId:', reqThreadId);
-
                     if (res.deeplink) {
                         $('#deeplink-link').attr('href', res.deeplink);
-                        if (isMobileDevice()) {
-                            $('.mobile-only-content').show();
-                        }
-                    } else {
-                        $('.mobile-only-content').hide();
                     }
-
                     if (res.qrCode) {
                         $('#qr-image').attr('src', res.qrCode).show();
                         $('#qr-overlay').show();
                     }
-
                     $('#qr-loader').hide();
                     $('#wait-banner').show();
-                    console.log('Starting to poll login status...');
-                    // Start polling after a short delay to allow webhook to process
                     setTimeout(pollLoginStatus, 1000);
                 } else {
                     $('#qr-loader').text(res && res.message ? res.message : 'Unable to generate QR right now.');
@@ -439,4 +183,5 @@ $(document).ready(function() {
 
     startLogin();
 });
+</script>
 </script>

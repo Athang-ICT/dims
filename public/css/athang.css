@@ -5,6 +5,109 @@
 * Copyright 2022-2023 The Athang IC Tech
 * Copyright 2022-2023 APL-DIMS(enhancement)-2025
 */
+/* Notification color classes */
+.notification-success {
+  background: #e8f5e9 !important;
+  color: #388e3c !important;
+  border: 1px solid #4caf50 !important;
+}
+.notification-error {
+  background: #ffd6d6 !important;
+  color: #b71c1c !important;
+  border: 1px solid #f44336 !important;
+}
+/* Smaller scan-title for NDI login */
+.small-scan-title {
+  font-size: 16px !important;
+  font-weight: 600;
+  margin-bottom: 0.5em;
+}
+/* Smaller Watch video guide button */
+.small-guide-btn {
+  width: 150px !important;
+  height: 32px !important;
+  border: 2px solid #5AC994 !important;
+  background: #fff !important;
+  color: #5AC994 !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  font-family: Inter, sans-serif !important;
+  border-radius: 16px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  margin: 0 auto 18px auto !important;
+  transition: background 0.2s, color 0.2s !important;
+  padding: 0 !important;
+}
+/* Smaller Get Support heading */
+.small-support-title {
+  color: #5AC994 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  margin-bottom: 6px !important;
+}
+/* Deeplink section hidden by default, shown only on mobile (from ndi/login.phtml) */
+#deeplink-section {
+  width: 100%;
+  margin-bottom: 18px;
+  text-align: center;
+  display: none;
+}
+.deeplink-btn {
+  display: inline-block;
+  width: 100%;
+  max-width: 320px;
+  padding: 12px 0;
+  background: #5AC994;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+  border-radius: 8px;
+  text-decoration: none;
+  box-shadow: 0 2px 8px rgba(90,201,148,0.10);
+  transition: background 0.2s;
+}
+@media (max-width: 600px) {
+  #deeplink-section {
+    display: block !important;
+  }
+}
+.ndi-login-btn {
+  font-size: 16px !important;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center !important;
+  width: 100%;
+  max-width: 420px;
+  height: 40px !important;
+  min-height: 40px !important;
+  background-color: #124143;
+  color: #fff;
+  border-radius: 8px !important;
+  border: none;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  transition: background 0.2s, color 0.2s;
+}
+.ndi-login-btn img {
+  height: 33px !important;
+  width: 33px !important;
+  margin-right: 20px !important;
+}
+.ndi-login-btn:hover, .ndi-login-btn:focus {
+  color: #FFD600;
+}
+.ndi-login-btn:hover .ndi-login-text, .ndi-login-btn:focus .ndi-login-text {
+  color: #FFD600 !important;
+}
+.ndi-login-btn .ndi-login-text {
+  color: inherit;
+  font-size: 15px !important;
+  font-weight: 600;
+}
+
 /* ---------------------------------------------------------------------- */
 /*  Dzongkha Font -- Dzongkha, Uchen
 /* ---------------------------------------------------------------------- */
@@ -26,3 +129,151 @@
   font-size: 1.125rem;
   font-weight: 400;
 }
+/* Login page styles moved from login.phtml */
+.body-container {
+    min-height: 100vh;
+    width: 100vw;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: -1;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)), url('../images/bg.PNG');
+  background-size: auto;
+  background-repeat: repeat;
+  background-position: top left;
+}
+.btn-custom {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  max-width: 420px;
+  height: 60px;
+  background-color: #124143;
+  color: #fff;
+  font-size: 16px !important;
+  font-weight: 600;
+  border-radius: 18px;
+  border: none;
+  padding: 0 32px;
+  margin: 20px auto 0 auto;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  transition: background 0.2s, color 0.2s;
+}
+.btn-custom img {
+  height: 44px;
+  width: 44px;
+  margin-right: 18px;
+  margin-left: 0;
+}
+.btn-custom:hover, .btn-custom:focus {
+  color: #FFD600;
+}
+.login-card {
+  background-color: transparent !important;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0;
+}
+.login-card,
+.login-card-inner,
+.login-card h1,
+.login-card h4,
+.login-card label,
+.login-card .text-dark-l1,
+.login-card .text-secondary-m1,
+.login-card .text-dark-tp4 {
+  color: #1f2937 !important;
+}
+.login-card input,
+.login-card input::placeholder,
+.login-card .floating-label,
+.login-card i.fa {
+  color: #374151 !important;
+}
+.login-card a,
+.login-card .text-primary-m1 {
+  color: #1d4ed8 !important;
+}
+.brand-header {
+  text-align: center;
+}
+.brand-logo {
+  max-width: 90px;
+  height: auto;
+}
+.brand-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #1f2937;
+}
+.brand-subtitle {
+  font-size: 1rem;
+  font-weight: 500;
+  color: #374151;
+}
+.js-nav-btn {
+  cursor: pointer;
+}
+
+/* NDI login page styles moved from ndi/login.phtml */
+html, body {
+  height: 100%;
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: none;
+}
+.centered-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  max-width: 600px;
+  padding: 20px;
+}
+.container-content {
+  width: 100%;
+  background-color: #FFFFFF;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+.partition {
+  width: 100%;
+  height: 1px;
+  background-color: #000;
+}
+.NDI-QR {
+  width: 200px;
+  height: 200px;
+  background-color: #F8F8F8;
+}
+@media (max-width: 600px) {
+  .container-content {
+    padding: 10px;
+  }
+  .btn-custom {
+    width: 100%;
+    font-size: 16px;
+    height: 48px;
+    padding: 0 18px;
+  }
+  .hide-on-mobile {
+    display: none;
+  }
+  .show-on-mobile {
+    display: block;
+  }
+	.light-text {
+     font-size: 12px;
+  }
+}
+

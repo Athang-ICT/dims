@@ -1,0 +1,6 @@
+<FilesMatch "\.(css|js|html)$">
+  Header set Content-Type "text/css" "expr=%{REQUEST_FILENAME} =~ /\.css$/"
+  Header set Content-Type "application/javascript" "expr=%{REQUEST_FILENAME} =~ /\.js$/"
+  Header set Content-Type "text/html" "expr=%{REQUEST_FILENAME} =~ /\.html?$/"
+  Header set X-Content-Type-Options "nosniff"
+</FilesMatch>

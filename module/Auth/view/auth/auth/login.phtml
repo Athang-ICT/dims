@@ -5,91 +5,36 @@
  */
 	$this->headTitle($title);
 ?> 
-<style>
-	.body-container {
-		background-image: linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)), url(<?php echo $this->basePath() . '/images/login_BG/loginbackground.jpg';?>);
-		background-size: cover;
-		background-repeat: no-repeat;
-		background-position: center;
-		min-height: 100vh;
-	}
-	.btn-custom{
-		background-color: #124143; 
-		color: #F0F9F4;
-		font-size: 18px;
-		align-items: center;
-		justify-content: center;
-		border-radius: 10px;
-	}
-	.btn-custom img {
-		height: 40px;
-        margin-right: 10px;
-    }
-	.login-card {
-		background-color: rgba(255, 255, 255, 0.55) !important;
-		backdrop-filter: blur(3px);
-	}
-	.login-card-inner {
-		background-color: transparent !important;
-	}
-	.login-card,
-	.login-card-inner,
-	.login-card h1,
-	.login-card h4,
-	.login-card label,
-	.login-card .text-dark-l1,
-	.login-card .text-secondary-m1,
-	.login-card .text-dark-tp4 {
-		color: #1f2937 !important;
-	}
-	.login-card input,
-	.login-card input::placeholder,
-	.login-card .floating-label,
-	.login-card i.fa {
-		color: #374151 !important;
-	}
-	.login-card a,
-	.login-card .text-primary-m1 {
-		color: #1d4ed8 !important;
-	}
-	.brand-header {
-		text-align: center;
-	}
-	.brand-logo {
-		max-width: 90px;
-		height: auto;
-	}
-	.brand-title {
-		font-size: 1.5rem;
-		font-weight: 700;
-		line-height: 1.25;
-		color: #1f2937;
-	}
-	.brand-subtitle {
-		font-size: 1rem;
-		font-weight: 500;
-		color: #374151;
-	}
-	.js-nav-btn {
-		cursor: pointer;
-	}
-</style>
 <div class="p-2 p-md-4">
 	<div class="row" id="row-1">
-		<div class="col-12 col-lg-8 offset-lg-2 col-xl-6 offset-xl-3 bgc-white shadow radius-1 overflow-hidden login-card">
+		<div class="col-12 col-xl-10 offset-xl-1 bgc-white shadow radius-1 overflow-hidden">
 			<div class="row" id="row-2">
-				<div id="id-col-main" class="col-12 py-lg-5 bgc-white px-0 login-card-inner">
+				<div id="id-col-intro" class="col-lg-5 d-none d-lg-flex border-r-1 brc-default-l3 px-0">
+					<div class="d-flex flex-column align-items-center justify-content-center w-100 h-100" style="background:#f5faff;">
+						<div class="mt-4 mb-2 text-center">
+							<img class="brc-white-tp1 radius-round" width="150" src="<?php echo $this->basePath() . '/images/logo.png';?>" alt="Zhung Dratshang">
+						</div>
+							<h2 class="text-warning-d1">
+								DIMS <span class="text-80 text-dark-l1">གྲ་ཚང་བརྡ་འཕྲིན་འཛིན་སྐྱོང་།</span>
+							</h2>
+						<div class="flex-grow-1"></div>
+						<div class="w-100" style="position:relative;min-height:220px;">
+							<img src="<?php echo $this->basePath() . '/images/bg_3.png';?>" alt="Rainbow Mountain" style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);max-width:100%;min-width:180px;">
+							<div style="position:absolute;bottom:10px;left:0;width:100%;text-align:center;font-size:1rem;color:#222;z-index:2;">
+								Zhung Dratshang &copy; <?= date('Y'); ?>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div id="id-col-main" class="col-12 col-lg-7 py-lg-5 bgc-white px-0 login-card-inner">
 					<div class="tab-content tab-sliding border-0 p-0" data-swipe="right">
 						<div class="tab-pane active show mh-100 px-3 px-lg-0 pb-3" id="id-tab-login">
-							<div class="brand-header my-4 text-center">
-								<a href="<?php echo $this->url('home');?>">
-									<img class="brand-logo brc-white-tp1 radius-round mb-2" src="<?php echo $this->basePath() . '/images/logo.png';?>" alt="Zhung Dratshang">
-								</a>
-								<p class="brand-title">གྲ་ཚང་བརྡ་འཕྲིན་འཛིན་སྐྱོང་།</p>
-							</div>
 							<!-- show this in mobile device -->
-							<div class="d-lg-none text-secondary-m1 my-4 text-center">
-								<div class="brand-subtitle mt-1">Please Enter Your Credentials</div>
+							<div class="text-secondary-m1 my-4 text-center">
+								<div class="brand-subtitle mt-1" style="font-size:1.3rem;font-weight:500;">
+									<i class="fa fa-coffee text-success mr-2" aria-hidden="true"></i>
+									Please Enter Your Credentials
+								</div>
 							</div>
 							<form id="#form" method="post" action="<?php echo $this->url('auth', array('action' => 'login')); ?>" autocomplete="off" class="form-row mt-4">
 								<input type="hidden" name="csrf_token" value="<?php echo $this->escapeHtmlAttr($this->csrf_token ?? ''); ?>" />
@@ -129,10 +74,9 @@
 								</div>
 								<div class="form-group col-sm-10 offset-sm-1 col-md-8 offset-md-2 col-lg-6 offset-lg-3">
 								    <hr class="my-3">
-									<button type="button" class="btn btn-custom btn-block px-4 js-nav-btn" data-nav-url="<?php echo $this->url('ndi', array('action' => 'login')); ?>">
-									    <img src="<?php echo $this->basePath() . '/images/NDI-DOX/UI_NDIlogo.png';?>" alt="Logo">
-										Login with Bhutan NDI
-										
+									<button type="button" class="btn btn-custom ndi-login-btn  btn-block px-4 js-nav-btn ndi-login-btn" data-nav-url="<?php echo $this->url('ndi', array('action' => 'login')); ?>" style="justify-content:flex-start;">
+										<img src="<?php echo $this->basePath() . '/images/Logos and Icons/ButtonNDILogo.svg';?>" alt="Logo" style="height:28px;width:28px;margin-right:14px;vertical-align:middle;">
+										<span class="ndi-login-text">Login with Bhutan NDI</span>
 									</button>
 								</div>
 							</form>
@@ -143,7 +87,7 @@
 			</div><!-- /.row -->
 		</div><!-- /.col -->
 	</div><!-- /.row -->
-	<div class="my-3 text-light-tp1 text-center">
+	<div class="d-lg-none my-3 text-dark-tp1 text-center">
 		Zhung Dratshang &copy; <?= date('Y'); ?>
 	</div>
 </div>

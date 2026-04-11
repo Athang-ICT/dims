@@ -5,43 +5,23 @@
  */
 	$this->headTitle($title);
 ?> 
-<style>
-	.body-container {
-		background-image: url(<?php echo $this->basePath() . '/images/pattern.jpg';?>);
-	}
-	.carousel-item > div {
-		height: 100%;
-		background-size: cover;
-		background-repeat: no-repeat;
-		background-position: center;
-	}
-	.forgot-carousel-bg {
-		background-image: url(<?php echo $this->basePath() . '/images/bg_3.png';?>);
-	}
-</style>
 <div class="p-2 p-md-4">
 	<div class="row" id="row-1">
 		<div class="col-12 col-xl-10 offset-xl-1 bgc-white shadow radius-1 overflow-hidden">
 			<div class="row" id="row-2">
 				<div id="id-col-intro" class="col-lg-5 d-none d-lg-flex border-r-1 brc-default-l3 px-0">
-					<!-- the left side section is carousel in this demo, to show some example variations -->
-					<div id="loginBgCarousel" class="carousel slide minw-100 h-100">
-						<div class="carousel-inner minw-100 h-100">
-							<div class="carousel-item active minw-100 h-100">
-								<!-- default carousel section that you see when you open login page -->
-								<div class="px-3 bgc-blue-l4 d-flex flex-column align-items-center justify-content-center forgot-carousel-bg">
-									<a class="mt-5 mb-2 text-center" href="<?php echo $this->url('home');?>">
-										<img class=" brc-white-tp1 radius-round" width="60%" src="<?php echo $this->basePath() . '/images/logo.png';?>" alt="Zhung Dratshang">
-									</a>
-
-									<h2 class="text-warning-d1">
-										Dratshang <span class="text-80 text-dark-l1">EMIS</span>
-									</h2>
-
-									<div class="mt-auto mb-4 text-dark-tp2">
-										Zhung Dratshang &copy; 2023
-									</div>
-								</div>
+					<div class="d-flex flex-column align-items-center justify-content-center w-100 h-100" style="background:#f5faff;">
+						<div class="mt-4 mb-2 text-center">
+							<img class="brc-white-tp1 radius-round" width="150" src="<?php echo $this->basePath() . '/images/logo.png';?>" alt="Zhung Dratshang">
+						</div>
+						<h2 class="text-warning-d1">
+							DIMS <span class="text-80 text-dark-l1">གྲ་ཚང་བརྡ་འཕྲིན་འཛིན་སྐྱོང་།</span>
+						</h2>
+						<div class="flex-grow-1"></div>
+						<div class="w-100" style="position:relative;min-height:220px;">
+							<img src="<?php echo $this->basePath() . '/images/bg_3.png';?>" alt="Rainbow Mountain" style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);max-width:100%;min-width:180px;">
+							<div style="position:absolute;bottom:10px;left:0;width:100%;text-align:center;font-size:1rem;color:#222;z-index:2;">
+								Zhung Dratshang &copy; <?= date('Y'); ?>
 							</div>
 						</div>
 					</div>
@@ -64,6 +44,7 @@
 								</h4>
 							</div>
 
+
 							<form id="#form" method="post" action="<?php echo $this->url('auth', array('action' => 'forgotpwd')); ?>" autocomplete="off" class="form-row mt-4">
 								<input type="hidden" name="csrf_token" value="<?php echo $this->escapeHtmlAttr($csrfToken ?? ''); ?>" />
 								<div class="form-group col-sm-10 offset-sm-1 col-md-8 offset-md-2 col-lg-6 offset-lg-3">
@@ -76,13 +57,17 @@
 									</div>
 								</div>
 
+								<!-- Captcha field -->
+								<div class="form-group col-sm-10 offset-sm-1 col-md-8 offset-md-2 col-lg-6 offset-lg-3 mt-2">
+									<?php if (isset($this->captcha)) echo $this->formRow($this->captcha->get('captcha')); ?>
+								</div>
+
 								<div class="form-group col-sm-10 offset-sm-1 col-md-8 offset-md-2 col-lg-6 offset-lg-3 mt-1">
 									<button type="submit" class="btn btn-orange btn-block px-4 btn-bold mt-2 mb-4">
 										Continue
 									</button>
 								</div>
 							</form>
-
 							<div class="form-row w-100">
 								<div class="col-12 col-sm-10 offset-sm-1 col-md-8 offset-md-2 col-lg-6 offset-lg-3 d-flex flex-column align-items-center justify-content-center">
 
