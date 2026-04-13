@@ -43,7 +43,13 @@ RUN apt-get update && \
         $PHPIZE_DEPS \
         libonig-dev \
         libxml2-dev \
-        zip && \
+        libpng-dev \
+        libzip-dev \
+        libicu-dev \
+        zlib1g-dev \
+        git \
+        zip \
+        unzip && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
