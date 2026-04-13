@@ -223,14 +223,10 @@ class NdiController extends AbstractActionController
                             $cid = $presentationResult['requested_presentation']['revealed_attrs']['cid'][0]['value'];
                         } elseif (isset($presentationResult['requested_presentation']['revealed_attrs']['ID Number'][0]['value'])) {
                             $cid = $presentationResult['requested_presentation']['revealed_attrs']['ID Number'][0]['value'];
-                        } elseif (isset($presentationResult['requested_presentation']['revealed_attrs']['id_number'][0]['value'])) {
-                            $cid = $presentationResult['requested_presentation']['revealed_attrs']['id_number'][0]['value'];
                         } elseif (isset($presentationResult['revealed_attrs']['cid'])) {
                             $cid = $presentationResult['revealed_attrs']['cid'];
                         } elseif (isset($presentationResult['revealed_attrs']['ID Number'])) {
                             $cid = $presentationResult['revealed_attrs']['ID Number'];
-                        } elseif (isset($presentationResult['revealed_attrs']['id_number'])) {
-                            $cid = $presentationResult['revealed_attrs']['id_number'];
                         }
                         if ($cid) {
                             // error_log removed
@@ -298,13 +294,23 @@ class NdiController extends AbstractActionController
                             $response->setContent('');
                             return $response;
                         }
-                    } else {
-                        // error_log removed
                     }
                     break;
                     
                 case 'present-proof/rejected':
-                    // error_log removed
+                    // Store rejection in ndi_session for polling (frontend can check this status)
+                    $thid = $presentationResult['thid'] ?? ($presentationResult['threadId'] ?? null);
+                    if ($thid) {
+                        $connection = $this->dbAdapter->getDriver()->getConnection();
+                        $statement = $connection->prepare("
+                            INSERT INTO ndi_session (thid, status, created_at, updated_at)
+                            VALUES (?, 'rejected', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                            ON DUPLICATE KEY UPDATE
+                            status = 'rejected',
+                            updated_at = CURRENT_TIMESTAMP
+                        ");
+                        $statement->execute(array($thid));
+                    }
                     http_response_code(202);
                     break;
                 // ==================== RELATIONSHIP/CONNECTION RESPONSES ====================
@@ -315,28 +321,13 @@ class NdiController extends AbstractActionController
                     $thid = $presentationResult['thid'] ?? null;
                     
                     if ($relationshipDid && $thid) {
-                        // Store new relationship in database
-                        // error_log removed
-                        // Add your database insert logic here
-                        // Example:
-                        // $this->getDefinedTable(Administration\NdiRelationshipTable::class)->save([
-                        //     'relationship_did' => $relationshipDid,
-                        //     'thread_id' => $thid,
-                        //     'status' => 'accepted',
-                        //     'created' => date('Y-m-d H:i:s')
-                        // ]);
                     }
                     http_response_code(202);
                     break;
                     
                 case 'relationship-status/reused':
-                    // error_log removed
-                    
                     $relationshipDid = $presentationResult['relationshipDid'] ?? null;
                     if ($relationshipDid) {
-                        // Update existing relationship timestamp
-                        // error_log removed
-                        // Add your database update logic here
                     }
                     http_response_code(202);
                     break;
@@ -415,71 +406,66 @@ class NdiController extends AbstractActionController
             
             // error_log removed
             
-            // Query database for NDI session record
+            // Query database for NDI session record (check for rejected first)
             $connection = $this->dbAdapter->getDriver()->getConnection();
             $statement = $connection->prepare("
                 SELECT user_id, session_data, status 
                 FROM ndi_session 
-                WHERE thid = ? AND status = 'active'
+                WHERE thid = ?
+                ORDER BY id DESC
                 LIMIT 1
             ");
             $result = $statement->execute(array($threadId));
             $row = $result->current();
-            
-            if ($row) {
-                // error_log removed
-                
-                // Retrieve and deserialize session data
-                $sessionData = json_decode($row['session_data'], true);
-                
-                if ($sessionData) {
-                    // Convert array back to object and create PHP session
-                    $sessionObj = (object)$sessionData;
-                    
-                    $storage = $authService->getStorage();
-                    $storage->write($sessionObj);
-                    
-                    // error_log removed
-                    
-                    // Determine redirect based on role
-                    $role = $sessionObj->role;
-                    $redirect = '/dims/public/application';
-                    
-                    switch($role) {
-                        case 2:
-                        case 3:
-                            $redirect = '/dims/public/application/panel3';
-                            break;
-                        case 4:
-                        case 5:
-                            $redirect = '/dims/public/application/panel2';
-                            break;
-                        case 6:
-                        case 7:
-                        case 8:
-                        case 99:
-                        case 100:
-                            $redirect = '/dims/public/application/panel1';
-                            break;
-                        default:
-                            $redirect = '/dims/public/application/panel1';
-                            break;
+            if ($row && isset($row['status'])) {
+                if ($row['status'] === 'rejected') {
+                    return new JsonModel([
+                        'status' => 'rejected',
+                        'message' => 'User failed to share the Proof. Please try again.'
+                    ]);
+                } elseif ($row['status'] === 'active') {
+                    // Retrieve and deserialize session data
+                    $sessionData = json_decode($row['session_data'], true);
+                    if ($sessionData) {
+                        // Convert array back to object and create PHP session
+                        $sessionObj = (object)$sessionData;
+                        $storage = $authService->getStorage();
+                        $storage->write($sessionObj);
+                        // Determine redirect based on role
+                        $role = $sessionObj->role;
+                        $redirect = '/dims/public/application';
+                        switch($role) {
+                            case 2:
+                            case 3:
+                                $redirect = '/dims/public/application/panel3';
+                                break;
+                            case 4:
+                            case 5:
+                                $redirect = '/dims/public/application/panel2';
+                                break;
+                            case 6:
+                            case 7:
+                            case 8:
+                            case 99:
+                            case 100:
+                                $redirect = '/dims/public/application/panel1';
+                                break;
+                            default:
+                                $redirect = '/dims/public/application/panel1';
+                                break;
+                        }
+                        return new JsonModel([
+                            'status' => 'authenticated',
+                            'redirect' => $redirect,
+                            'role' => $role,
+                            'message' => 'Login successful'
+                        ]);
+                    } else {
+                        return new JsonModel([
+                            'status' => 'error',
+                            'message' => 'Session data corrupted'
+                        ]);
                     }
-                    
-                    // error_log removed
-                    
-                    return new JsonModel([
-                        'status' => 'authenticated',
-                        'redirect' => $redirect,
-                        'role' => $role,
-                        'message' => 'Login successful'
-                    ]);
-                } else {
-                    // error_log removed
-                    return new JsonModel([
-                        'status' => 'error',
-                        'message' => 'Session data corrupted'
-                    ]);
                 }
             } else {
                 // Webhook may be delayed/missed; fallback to verifier status polling.

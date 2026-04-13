@@ -58,7 +58,7 @@
 
 <script>
     // Set polling start time
-    window.pollStartTime = null;
+window.pollStartTime = null;
 $(document).ready(function() {
         window.pollStartTime = Date.now();
     $('.js-link-btn, .js-link-image').on('click', function () {
@@ -88,16 +88,8 @@ $(document).ready(function() {
     }
 
     function pollLoginStatus() {
-        var elapsed = Date.now() - window.pollStartTime;
-        if (elapsed > 45000) {
-            $('#wait-banner').hide();
-            showNotification('Login timed out!. Please make sure that you are Registered in the system.', true, 5000);
-            setTimeout(function() {
-                window.location.href = '<?php echo $this->url('auth', ['action' => 'login']); ?>';
-            }, 5500);
-            return;
-        }
         if (!reqThreadId) {
+            console.log('[pollLoginStatus] reqThreadId is not set. Exiting.');
             return;
         }
         $.ajax({
@@ -106,21 +98,26 @@ $(document).ready(function() {
             data: { threadId: reqThreadId },
             dataType: 'json',
             success: function(data) {
+                console.log('[pollLoginStatus] AJAX success. Data:', data);
                 if (data && data.status) {
+                    console.log('[pollLoginStatus] Status:', data.status);
                     if (data.status === 'authenticated') {
                         $('#wait-banner').html('<div class="status-spinner"></div><div>' + data.status + '</div>');
                         showNotification('Welcome! Login successful.', false, 2000);
-                        var redirectUrl = data.redirect || '/dims/public/application';
+                        var redirectUrl = data.redirect;
+                        console.log('[pollLoginStatus] Authenticated. Redirecting to:', redirectUrl);
                         setTimeout(function() { window.location.href = redirectUrl; }, 2000);
                     } else if (data.status === 'blocked') {
                         $('#wait-banner').hide();
                         showNotification(data.message, true, 5000);
+                        console.log('[pollLoginStatus] Blocked. Message:', data.message);
                         setTimeout(function() { location.reload(); }, 5500);
                     } else if (data.status === 'failed') {
                         $('#wait-banner').html('<div class="status-spinner"></div><div>Verifying...</div>');
                         var errorMsg = data.message;
                         showNotification(errorMsg, true, 2000);
                         var redirectUrl = data.redirect || '/dims/public/auth/login';
+                        console.log('[pollLoginStatus] Failed. Message:', errorMsg, 'Redirect:', redirectUrl);
                         setTimeout(function() {
                             if (redirectUrl) {
                                 window.location.href = redirectUrl;
@@ -128,15 +125,25 @@ $(document).ready(function() {
                                 location.reload();
                             }
                         }, 5500);
+                    } else if (data.status === 'rejected') {
+                        $('#wait-banner').hide();
+                        showNotification(data.message || 'Proof was rejected. Please try again or contact support.', true, 5000);
+                        console.log('[pollLoginStatus] Rejected. Message:', data.message);
+                        setTimeout(function() { location.reload(); }, 5500);
                     } else {
                         $('#wait-banner').html('<div class="status-spinner"></div><div>' + data.status + '</div>');
+                        console.log('[pollLoginStatus] Other status:', data.status);
                         setTimeout(pollLoginStatus, 2000);
                     }
                 } else {
+                    console.log('[pollLoginStatus] No status in data. Data:', data);
                     setTimeout(pollLoginStatus, 2000);
                 }
             },
-            error: function() { setTimeout(pollLoginStatus, 2000); }
+            error: function(xhr, status, error) {
+                console.log('[pollLoginStatus] AJAX error:', status, error);
+                setTimeout(pollLoginStatus, 2000);
+            }
         });
     }
 
@@ -183,5 +190,4 @@ $(document).ready(function() {
 
     startLogin();
 });
-</script>
 </script>
