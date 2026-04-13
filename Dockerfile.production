@@ -22,12 +22,12 @@ RUN apt-get update && \
         zip \
         unzip \
         $PHPIZE_DEPS \
-        libpng-dev libpng \
+        libpng-dev \
         libonig-dev \
         libxml2-dev \
-        libzip-dev libzip4 \
-        libicu-dev libicu72 \
-        zlib1g-dev zlib1g && \
+        libzip-dev \
+        libicu-dev \
+        zlib1g-dev && \
     docker-php-ext-configure intl && \
     docker-php-ext-install \
         pdo_mysql \
