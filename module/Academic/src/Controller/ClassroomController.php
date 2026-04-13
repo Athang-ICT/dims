@@ -521,7 +521,7 @@ public function generateclassAction()
 		$page = 1;
 		if ($this->params()->fromRoute('page')) $page = $this->params()->fromRoute('page');
 		$paginator->setCurrentPageNumber((int)$page);
-		$paginator->setItemCountPerPage(20);
+		$paginator->setItemCountPerPage(10);
 		$paginator->setPageRange(8);
         return new ViewModel(array(
 			'title'            => 'Class taecher List',
@@ -626,7 +626,7 @@ public function generateclassAction()
 		$page = 1;
 		if ($this->params()->fromRoute('page')) $page = $this->params()->fromRoute('page');
 		$paginator->setCurrentPageNumber((int)$page);
-		$paginator->setItemCountPerPage(20);
+		$paginator->setItemCountPerPage(10);
 		$paginator->setPageRange(8);
         return new ViewModel(array(
 			'title'            => 'Class taecher List',

@@ -74,9 +74,6 @@
         "serve": "Start the built-in PHP web server and serve the application.",
         "test": "Run unit tests."
     },
-    "require-dev": {
-        "laminas/laminas-test": "^4.3"
-    },
     "config": {
         "allow-plugins": {
             "laminas/laminas-component-installer": true,

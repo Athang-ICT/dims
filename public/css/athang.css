@@ -23,24 +23,29 @@
   margin-bottom: 0.5em;
 }
 /* Smaller Watch video guide button */
-.small-guide-btn {
-  width: 150px !important;
-  height: 32px !important;
-  border: 2px solid #5AC994 !important;
-  background: #fff !important;
-  color: #5AC994 !important;
-  font-size: 13px !important;
-  font-weight: 500 !important;
-  font-family: Inter, sans-serif !important;
-  border-radius: 16px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 8px !important;
-  margin: 0 auto 18px auto !important;
-  transition: background 0.2s, color 0.2s !important;
-  padding: 0 !important;
-}
+  .small-guide-btn {
+    width: 150px !important;
+    height: 32px !important;
+    border: 2px solid #5AC994 !important;
+    background: #fff !important;
+    color: #5AC994 !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    font-family: Inter, sans-serif !important;
+    border-radius: 16px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    margin: 0 auto 18px auto !important;
+    transition: background 0.2s, color 0.2s !important;
+    padding: 0 !important;
+  }
+  .small-guide-btn:hover, .small-guide-btn:focus {
+    background: #5AC994 !important;
+    color: #fff !important;
+    box-shadow: 0 2px 8px rgba(90,201,148,0.10) !important;
+  }
 /* Smaller Get Support heading */
 .small-support-title {
   color: #5AC994 !important;
@@ -92,15 +97,16 @@
   transition: background 0.2s, color 0.2s;
 }
 .ndi-login-btn img {
-  height: 33px !important;
-  width: 33px !important;
-  margin-right: 20px !important;
+  height: 25px !important;
+  width: 25px !important;
+  margin-right: 10px !important;
 }
 .ndi-login-btn:hover, .ndi-login-btn:focus {
-  color: #FFD600;
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 6px 18px rgba(90,201,148,0.18) !important;
 }
 .ndi-login-btn:hover .ndi-login-text, .ndi-login-btn:focus .ndi-login-text {
-  color: #FFD600 !important;
+  color: #fff !important;
 }
 .ndi-login-btn .ndi-login-text {
   color: inherit;
@@ -166,9 +172,7 @@
   margin-right: 18px;
   margin-left: 0;
 }
-.btn-custom:hover, .btn-custom:focus {
-  color: #FFD600;
-}
+
 .login-card {
   background-color: transparent !important;
   box-shadow: none;

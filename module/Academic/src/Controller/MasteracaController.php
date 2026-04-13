@@ -388,7 +388,7 @@ class MasteracaController extends AbstractActionController
 		$page = 1;
 		if ($this->params()->fromRoute('page')) $page = $this->params()->fromRoute('page');
 		$paginator->setCurrentPageNumber((int)$page);
-		$paginator->setItemCountPerPage(25);
+		$paginator->setItemCountPerPage(10);
 		$paginator->setPageRange(8);
 		return new ViewModel(array(
 				'title'        => 'Course Catalog',
@@ -484,7 +484,7 @@ class MasteracaController extends AbstractActionController
 		$page = 1;
 		if ($this->params()->fromRoute('page')) $page = $this->params()->fromRoute('page');
 		$paginator->setCurrentPageNumber((int)$page);
-		$paginator->setItemCountPerPage(25);
+		$paginator->setItemCountPerPage(10);
 		$paginator->setPageRange(8);
 		return new ViewModel(array(
 				'title'        => 'Subjects',
@@ -585,62 +585,65 @@ class MasteracaController extends AbstractActionController
 			return $this->redirect()->toRoute('employee', array('action' => 'view', 'id' => $this->_id));
 		endif;
 		if($this->getRequest()->isPost()):
-			$data = array_merge_recursive(
-				$this->getRequest()->getPost()->toArray(),
-				$this->getRequest()->getFiles()->toArray()
-			);		
-			/*if(!$this->flashMessenger()->hasCurrentMessages()):				
-    			$size = new Size(array('max'=>2000000));
-    			$ext = new Extension('jpg, png, gif');    			
-    			$adapter = new \Laminas\File\Transfer\Adapter\Http();
-    			$adapter->setValidators(array($size, $ext), $data['imageupload']);    			
-    			foreach ($adapter->getFileInfo() as $file => $info);
-				$path = pathinfo($info['name']);
-				if($path['filename']):				
-					$a= rand(0,10);
-					$b=chr(rand(97,122));
-					$c=chr(rand(97,122));
-					$d= rand(0,11000);					
-					$ext = strtolower($path['extension']);
-					$fileName =  md5($File['name'].$a.$b.$c.$d). '.' .$ext; //file path of the main picture
-					$directory = $this->_dir."/employee/";
-					$img = $info['tmp_name'];
-					//resize image and upload				
-					$imgWidth = 192;
-					$imgHeight = 192;
-					$im = imageCreateTrueColor($imgWidth, $imgHeight);					
-					switch($ext):
-					case 'jpg':
-					case 'jpeg': $im_org = imagecreatefromjpeg($img);
-						imageCopyResampled($im, $im_org, 0, 0, 0, 0, $imgWidth, $imgHeight, imageSX($im_org), imageSY($im_org));
-						imageJpeg($im, $directory . $fileName, 100);
-					break;					
-					case 'png': $im_org = imagecreatefrompng($img);
-						imageCopyResampled($im, $im_org, 0, 0, 0, 0, $imgWidth, $imgHeight, imageSX($im_org), imageSY($im_org));
-						imagepng($im, $directory . $fileName, 100);
-					break;					
-					case 'gif': $im_org = imagecreatefromgif($img);
-						imageCopyResampled($im, $im_org, 0, 0, 0, 0, $imgWidth, $imgHeight, imageSX($im_org), imageSY($im_org));
-						imagegif($im, $directory . $fileName, 100);
-					break;					
-					default : 	$fileName = NULL;
-					break;
-					endswitch;
-					//---------------------------------------endof image upload------------------------
-					//change uploaded user photo permission
-					if ( $handle = @opendir($directory) ):
-						if( !@is_dir($directory . $fileName) ):
-						chmod($directory . $fileName, 0777);
-						endif;
-					endif;					
-					@closedir($handle);
-				endif;
-			endif;	*/		
+			   $data = array_merge_recursive(
+				   $this->getRequest()->getPost()->toArray(),
+				   $this->getRequest()->getFiles()->toArray()
+			   );
+			   // Native PHP file upload handling
+			   if (isset($_FILES['imageupload']) && $_FILES['imageupload']['error'] === UPLOAD_ERR_OK) {
+				   $allowedExts = ['jpg', 'jpeg', 'png', 'gif'];
+				   $maxSize = 2000000; // 2MB
+				   $fileInfo = $_FILES['imageupload'];
+				   $path = pathinfo($fileInfo['name']);
+				   $ext = strtolower($path['extension'] ?? '');
+				   if (!in_array($ext, $allowedExts)) {
+					   $this->flashMessenger()->addMessage("error^ Invalid file extension. Allowed: jpg, jpeg, png, gif");
+				   } elseif ($fileInfo['size'] > $maxSize) {
+					   $this->flashMessenger()->addMessage("error^ File size exceeds 2MB limit.");
+				   } else {
+					   $a = rand(0,10);
+					   $b = chr(rand(97,122));
+					   $c = chr(rand(97,122));
+					   $d = rand(0,11000);
+					   $fileName = md5($fileInfo['name'].$a.$b.$c.$d).'.'.$ext;
+					   $directory = $this->_dir . "/employee/";
+					   if (!is_dir($directory)) {
+						   mkdir($directory, 0777, true);
+					   }
+					   $img = $fileInfo['tmp_name'];
+					   $imgWidth = 192;
+					   $imgHeight = 192;
+					   $im = imageCreateTrueColor($imgWidth, $imgHeight);
+					   switch($ext) {
+						   case 'jpg':
+						   case 'jpeg':
+							   $im_org = imagecreatefromjpeg($img);
+							   imageCopyResampled($im, $im_org, 0, 0, 0, 0, $imgWidth, $imgHeight, imageSX($im_org), imageSY($im_org));
+							   imageJpeg($im, $directory . $fileName, 100);
+							   break;
+						   case 'png':
+							   $im_org = imagecreatefrompng($img);
+							   imageCopyResampled($im, $im_org, 0, 0, 0, 0, $imgWidth, $imgHeight, imageSX($im_org), imageSY($im_org));
+							   imagepng($im, $directory . $fileName, 9);
+							   break;
+						   case 'gif':
+							   $im_org = imagecreatefromgif($img);
+							   imageCopyResampled($im, $im_org, 0, 0, 0, 0, $imgWidth, $imgHeight, imageSX($im_org), imageSY($im_org));
+							   imagegif($im, $directory . $fileName);
+							   break;
+						   default:
+							   $fileName = NULL;
+							   break;
+					   }
+					   // Set permissions
+					   if ($fileName && file_exists($directory . $fileName)) {
+						   chmod($directory . $fileName, 0777);
+					   }
+				   }
+			   }
 			/*
 			 * Generating the employee Id
-			 *
-			 * */ 
-			$year = date('Y');
+			   // ...existing code...
 			$empid = $this->getDefinedTable(Hr\EmployeeTable::class)->getLastEmpId($year);			
 			if($empid > 0):
 				$newempid = $empid+1;

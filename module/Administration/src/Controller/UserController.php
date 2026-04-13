@@ -133,7 +133,7 @@ class UserController extends AbstractActionController
 		$page = 1;
 		if ($this->params()->fromRoute('page')) $page = $this->params()->fromRoute('page');
 		$paginator->setCurrentPageNumber((int)$page);
-		$paginator->setItemCountPerPage(25);
+		$paginator->setItemCountPerPage(10);
 		$paginator->setPageRange(8);
 		return new ViewModel(array(
 				'title'        => 'Users Management',
@@ -904,7 +904,7 @@ class UserController extends AbstractActionController
 		$page = 1;
 		if ($this->params()->fromRoute('page')) $page = $this->params()->fromRoute('page');
 		$paginator->setCurrentPageNumber((int)$page);
-		$paginator->setItemCountPerPage(25);
+		$paginator->setItemCountPerPage(10);
 		$paginator->setPageRange(8);
 		return new ViewModel(array(
 				'title'          => 'Recent Activity',
@@ -926,7 +926,7 @@ class UserController extends AbstractActionController
 		$page = 1;
 		if ($this->params()->fromRoute('page')) $page = $this->params()->fromRoute('page');
 		$paginator->setCurrentPageNumber((int)$page);
-		$paginator->setItemCountPerPage(25);
+		$paginator->setItemCountPerPage(10);
 		$paginator->setPageRange(8);
 		return new ViewModel(array(
 				'title'          => 'Notifications',

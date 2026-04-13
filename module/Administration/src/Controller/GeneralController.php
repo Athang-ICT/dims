@@ -122,7 +122,7 @@ class GeneralController extends AbstractActionController
 		$page = 1;
 		if ($this->params()->fromRoute('page')) $page = $this->params()->fromRoute('page');
 		$paginator->setCurrentPageNumber((int)$page);
-		$paginator->setItemCountPerPage(20);
+		$paginator->setItemCountPerPage(10);
 		$paginator->setPageRange(8);
         return new ViewModel(array(
 			'title'            => 'District',
@@ -225,7 +225,7 @@ class GeneralController extends AbstractActionController
 		$page = 1;
 		if ($this->params()->fromRoute('page')) $page = $this->params()->fromRoute('page');
 		$paginator->setCurrentPageNumber((int)$page);
-		$paginator->setItemCountPerPage(20);
+		$paginator->setItemCountPerPage(10);
 		$paginator->setPageRange(8);
         return new ViewModel(array(
 			'title'         => 'Block',
@@ -355,7 +355,7 @@ class GeneralController extends AbstractActionController
 		$page = 1;
 		if ($this->params()->fromRoute('page')) $page = $this->params()->fromRoute('page');
 		$paginator->setCurrentPageNumber((int)$page);
-		$paginator->setItemCountPerPage(20);
+		$paginator->setItemCountPerPage(10);
 		$paginator->setPageRange(8);
         return new ViewModel(array(
 			'title'         => 'Village',
@@ -472,7 +472,7 @@ class GeneralController extends AbstractActionController
 		$page = 1;
 		if ($this->params()->fromRoute('page')) $page = $this->params()->fromRoute('page');
 		$paginator->setCurrentPageNumber((int)$page);
-		$paginator->setItemCountPerPage(20);
+		$paginator->setItemCountPerPage(10);
 		$paginator->setPageRange(8);
         return new ViewModel(array(
 			'title'            => 'Bank',
