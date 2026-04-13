@@ -1,3 +1,6 @@
+#ServerSignature Off
+#ServerTokens Prod
+
 RewriteEngine On
 
 # Block request smuggling via proxy override headers (used in 403 bypass probes)

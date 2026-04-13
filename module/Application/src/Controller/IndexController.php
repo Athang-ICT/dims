@@ -67,7 +67,6 @@ class IndexController extends AbstractActionController
 		$this->_auth = new AuthenticationService;
 		$identity = $this->identity();
 		if(!$this->_auth->hasIdentity() && !$identity):
-			$this->flashMessenger()->addMessage('error^ You dont have right to access this page!');
 	         	return $this->redirect()->toRoute('auth', array('action' => 'login'));
 		endif;
 		if(!isset($this->_config)) {
@@ -166,10 +165,8 @@ class IndexController extends AbstractActionController
 				'positiontitleObj'   => $this->getDefinedTable(Hr\PositiontitleTable::class),
 			));
 		} catch (\Throwable $e) {
-			error_log('[panel1Action] '.$e->getMessage().' in '.$e->getFile().':'.$e->getLine());
-			error_log($e->getTraceAsString());
 			$this->flashMessenger()->addMessage('error^ Dashboard is temporarily unavailable.');
-			return $this->redirect()->toRoute('application', array('action' => 'panel3'));
+			return $this->redirect()->toRoute('application', array('action' => 'panel1'));
 		}
 	}
 	/**
