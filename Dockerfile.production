@@ -27,8 +27,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
 
-# Enable Apache headers module for .htaccess support
-RUN a2enmod headers
+# Enable Apache headers and rewrite modules for .htaccess support
+RUN a2enmod headers rewrite
 
 WORKDIR /var/www/html
 COPY --from=builder /app /var/www/html
