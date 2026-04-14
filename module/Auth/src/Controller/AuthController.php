@@ -86,7 +86,7 @@ class AuthController extends AbstractActionController
             // Strict input validation for username
 $username = trim($data['username']);
 // Reject usernames with directory traversal or dangerous characters
-if (preg_match('/[\\\/\0\?%\*:|"<>]/', $username)) {
+if (preg_match('/[\\\\\/\0\?%\*:|"<>]/', $username)) {
     $this->flashMessenger()->addMessage("error^ Invalid characters in username.");
     return $this->redirect()->toRoute('auth', array('action' => 'login'));
 }
