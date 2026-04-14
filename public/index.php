@@ -12,6 +12,7 @@ use Laminas\Stdlib\ArrayUtils;
     error_reporting(E_ALL);
     ini_set('display_errors', getenv('APP_ENV') === 'development' ? 1 : 0);
     ini_set('expose_php', '0');
+    ini_set('html_errors', '1');  #html error
     date_default_timezone_set('Asia/Dhaka');
 	chdir(dirname(__DIR__));
 
