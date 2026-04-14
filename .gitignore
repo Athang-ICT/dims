@@ -9,7 +9,6 @@
 
 # PHP
 vendor/
-composer.lock
 
 # Environment and Secrets
 .env
