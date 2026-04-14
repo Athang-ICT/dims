@@ -36,15 +36,15 @@
     } elseif ($photo !== '' && $photo !== '0' && file_exists($legacyPhotoPath)) {
         $uploadedPhotoSrc = $this->basePath() . '/uploads/user/' . $photo;
     }
-
-    $cidPhotoSrc = 'https://www.citizenservices.gov.bt/BtImgWS/ImageServlet?type=PH&cidNo=' . urlencode((string)$cid);
+    // Always use uploaded photo if it exists, otherwise use default avatar
+    $cidPhotoSrc = $uploadedPhotoSrc;
 ?>
 <?php echo $this->tabs_helper(array(511,512,514,515,517,523),$row['id']); ?>
 <div class="container mt-5">
     <div class="row mb-4">
         <div class="col-lg-4 ">
             <div class="card">
-                <img class="editable img-responsive" alt="<?php echo $full_name; ?>" id="<?php echo $full_name; ?>" src="<?php echo $cidPhotoSrc; ?>" onerror="this.onerror=null;this.src='<?php echo $uploadedPhotoSrc; ?>';" />
+                <img class="editable img-responsive" alt="<?php echo $full_name; ?>" id="<?php echo $full_name; ?>" src="<?php echo $cidPhotoSrc; ?>" />
                 <div class="card-body">
                     <?php if($status!=2):?>
                     <p class="card-text"><?php echo $this->button(3, $id, $system_user);?></p>

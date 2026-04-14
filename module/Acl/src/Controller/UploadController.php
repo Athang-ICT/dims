@@ -163,10 +163,14 @@ class UploadController extends AbstractActionController
 					}
 					
 				    $upload_path = $this->_dir . DIRECTORY_SEPARATOR . $folder_name .DIRECTORY_SEPARATOR. $applicationNO .DIRECTORY_SEPARATOR. $file_name;
-					$result = rename($file['tmp_name'],  $upload_path);
-					chmod($upload_path, 0755);
-					
-					if($result){						
+					$result = move_uploaded_file($file['tmp_name'],  $upload_path);
+					if (!$result) {
+						$uploadError = isset($file['error']) ? $file['error'] : 'unknown';
+						error_log('[UPLOAD DEBUG] move_uploaded_file failed. Error code: ' . $uploadError . ' TMP: ' . $file['tmp_name'] . ' DEST: ' . $upload_path);
+					} else {
+						chmod($upload_path, 0755);
+					}
+					if($result){                        
 						$attachments = array(
 							'process'          => $process,
 							'process_id'       => $process_id,
