@@ -26,6 +26,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libzip-dev libicu-dev && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
+
+# Enable Apache headers module for .htaccess support
+RUN a2enmod headers
+
 WORKDIR /var/www/html
 COPY --from=builder /app /var/www/html
 

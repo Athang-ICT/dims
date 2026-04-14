@@ -18,9 +18,13 @@
   font-size: 20px !important;
 }
 
-/* 3. Button: Watch Video Guide - extra horizontal padding */
+/* 3. Button: Watch Video Guide - extra horizontal padding and min width */
 .small-guide-btn {
-  padding: 0 24px !important;
+  padding: 0 32px !important;
+  min-width: 180px !important;
+  height: 36px !important;
+  font-size: 15px !important;
+  white-space: nowrap !important;
 }
 
 /* 3b. Button: Watch Video Guide - icon always visible */
@@ -31,7 +35,7 @@
   filter: brightness(0) invert(1);
 }
 
-/* 4. Footer: Get Support font size */
+/* 4. Footer: Get Support font size (always 16px) */
 .small-support-title {
   font-size: 16px !important;
 }
@@ -108,6 +112,18 @@
 @media (max-width: 600px) {
   #deeplink-section {
     display: block !important;
+  }
+  /* Watch Video Guide button: fix deformation and ensure padding on mobile */
+  .small-guide-btn {
+    padding: 0 32px !important;
+    min-width: 160px !important;
+    height: 38px !important;
+    font-size: 15px !important;
+    white-space: nowrap !important;
+  }
+  /* Get Support font size on mobile (ensure 16px) */
+  .small-support-title {
+    font-size: 16px !important;
   }
 }
 .ndi-login-btn {
