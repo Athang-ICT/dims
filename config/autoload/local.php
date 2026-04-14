@@ -1,23 +1,23 @@
 <?php
 /**
- * Local Configuration Override 
- * This configuration override file is for overriding environment-specific 
  * NOTE: This file is ignored from Git by default with the .gitignore included
- * REMEMBER: Do not commit this file to version control if it contains sensitive information!
-*/
-use Laminas\Db\Adapter;
+ * in laminas-mvc-skeleton. This is a good practice, as it prevents sensitive
+ * credentials from accidentally being committed into version control.
+ */
+use Laminas\DB\Adapter;
+
 use Laminas\ServiceManager\Factory\InvokableFactory;
+use Doctirine\DBAL\Driver\PDOMysqlDriver as PDOMysqlDriver;
 return [
-    'db'=>[
-		'driver'=>'Pdo',
-        'dsn'=>'mysql:dbname=demis;hostname=127.0.0.1;charset=utf8mb4',
-		'driver-options'=>[],
-        'username'=> 'root',
-        'password' =>'',
-		'options' => [
-            PDO::ATTR_PERSISTENT => true,
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        ],
+	// Local XAMPP override: public dir is under /dims/public/
+	'ditt_api_census' => 'http://localhost/dims/public/',
+	'db' => [
+		'driver' => 'Pdo',
+		'dsn' => getenv('DB_DSN') ?: 'mysql:host=mysql-service;port=3306;dbname=dims_db',
+		'driver-options' => [
+			PDO::MYSQL_ATTR_INIT_COMMAND => 'SET NAMES\'utf8mb4\'',
+		],
+		'username' => getenv('DB_USERNAME') ?: 'dims_app',
+		'password' => getenv('DB_PASSWORD') ?: 'dims_stagging2026!',
 	],
 ];
