@@ -1,3 +1,40 @@
+/* Play Button hover: swap icon to hover SVG */
+.small-guide-btn img {
+  content: url('../images/Logos and Icons/PlayButton.svg');
+  transition: content 0.2s;
+}
+.small-guide-btn:hover img, .small-guide-btn:focus img {
+  content: url('../images/Logos and Icons/Play Button on hover (Optional if you are adding hover effect).svg');
+}
+/* NDI Login Page Customizations */
+
+/* 1. Padding between header and separator */
+#ndi-login-desktop, #ndi-login-mobile {
+  margin-top: 18px !important;
+}
+
+/* 2. Typography: Increase header font size */
+#ndi-login-desktop, #ndi-login-mobile {
+  font-size: 20px !important;
+}
+
+/* 3. Button: Watch Video Guide - extra horizontal padding */
+.small-guide-btn {
+  padding: 0 24px !important;
+}
+
+/* 3b. Button: Watch Video Guide - icon always visible */
+.small-guide-btn img {
+  transition: filter 0.2s;
+}
+.small-guide-btn:hover img, .small-guide-btn:focus img {
+  filter: brightness(0) invert(1);
+}
+
+/* 4. Footer: Get Support font size */
+.small-support-title {
+  font-size: 16px !important;
+}
 
 /* Notification color classes */
 .notification-success {
