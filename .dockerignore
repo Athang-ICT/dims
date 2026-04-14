@@ -14,7 +14,6 @@ docker-compose.yml
 
 # Composer
 vendor/
-composer.lock
 
 # Data & Cache
 data/cache/*
