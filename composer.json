@@ -45,11 +45,6 @@
             "Report\\": "module/Report/src/"
         }
     },
-    "autoload-dev": {
-        "psr-4": {
-            "ApplicationTest\\": "module/Application/test/"
-        }
-    },
     "scripts": {
         "cs-check": "phpcs",
         "cs-fix": "phpcbf",
@@ -81,5 +76,6 @@
         }
     },
     "minimum-stability": "dev",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "require-dev": {}
 }
