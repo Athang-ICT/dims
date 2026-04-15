@@ -35,9 +35,9 @@
   filter: brightness(0) invert(1);
 }
 
-/* 4. Footer: Get Support font size (always 16px) */
+/* 4. Footer: Get Support font size (web: 18px, mobile: 16px) */
 .small-support-title {
-  font-size: 16px !important;
+  font-size: 18px !important;
 }
 
 /* Notification color classes */
@@ -85,7 +85,7 @@
 /* Smaller Get Support heading */
 .small-support-title {
   color: #5AC994 !important;
-  font-size: 13px !important;
+  font-size: 18px !important;
   font-weight: 600 !important;
   margin-bottom: 6px !important;
 }

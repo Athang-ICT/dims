@@ -120,6 +120,9 @@ RUN mkdir -p /var/www/data/cache /var/www/data/uploads \
     && chmod -R 777 /var/www/data/cache /var/www/data/uploads
 
 
+
+# Debug: List files in build context and important directories
+RUN ls -l / && ls -l /var/www && ls -l .
 # Start Nginx + PHP-FPM together
 ADD start.sh /start.sh
 RUN chmod +x /start.sh
