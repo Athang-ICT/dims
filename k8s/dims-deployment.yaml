@@ -20,7 +20,8 @@ spec:
       - name: dims-dockerhub
       containers:
       - name: dims-app
-        image: singyeplethy/dims:latest
+        # In CI/CD, replace __GIT_COMMIT__ with your pipeline's commit hash variable (e.g., $CI_COMMIT_SHORT_SHA or $GITHUB_SHA)
+        image: singyeplethy/dims:__GIT_COMMIT__
         imagePullPolicy: Always
         ports:
         - containerPort: 80

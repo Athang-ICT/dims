@@ -24,10 +24,9 @@ build:
     - Write-Host "Building Docker image..."
     - $IMAGE = if ($env:DOCKER_IMAGE) { $env:DOCKER_IMAGE } else { "$env:DOCKERHUB_USERNAME/dims" }
     - Write-Host "Using image $IMAGE"
-    - docker build -f Dockerfile.production -t "${IMAGE}:$env:CI_COMMIT_SHA" -t "${IMAGE}:latest" .
+    - docker build -f Dockerfile.production -t "${IMAGE}:$env:CI_COMMIT_SHA" .
     - Write-Host "Pushing Docker image..."
     - docker push "${IMAGE}:$env:CI_COMMIT_SHA"
-    - docker push "${IMAGE}:latest"
   rules:
     - if: '$CI_COMMIT_BRANCH =~ /^(main|staging|develop)$/'
 
