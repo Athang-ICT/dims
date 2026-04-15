@@ -111,8 +111,8 @@ return [
         // Webhook configuration (V1.2)
         'webhook' => [
             // Use a new default ID so NDI does not keep an old registration pointing to /webhook.
-            'id' => getenv('NDI_WEBHOOK_ID') ?: 'ATHANG-DEMIS-STAGING_ND-3434',
-            'url' => getenv('NDI_WEBHOOK_URL') ?: 'https://a963-150-228-179-183.ngrok-free.app/dims/public/ndi/webhook',
+            'id' => getenv('NDI_WEBHOOK_ID') ?: 'ATHANG-DEMIS-STAGING_ND-2026-09-30T12:00:00Z', // Unique ID for this webhook registration
+            'url' => getenv('NDI_WEBHOOK_URL') ?: 'http://172.30.3.10:31880/ndi/webhook',
             'authentication' => [
                 'type' => 'OAuth2',
                 'version' => getenv('NDI_WEBHOOK_AUTH_VERSION') ?: 'v2',
