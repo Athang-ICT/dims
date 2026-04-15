@@ -23,10 +23,24 @@ FROM php:8.2-apache
 
 
 # Install only runtime dependencies and PHP extensions
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    libzip-dev libicu-dev && \
+RUN apt-get update && \
+    # Upgrade openssl and libssl3t64 to fixed versions for CVE-2026-28390
+    apt-get install -y --no-install-recommends \
+    libzip-dev libicu-dev \
+    openssl=3.5.5-1~deb13u2 libssl3t64=3.5.5-1~deb13u2 && \
     docker-php-ext-install pdo pdo_mysql intl && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# --- Security Note ---
+# The following vulnerabilities in core libraries (e.g., libexpat1, libncursesw6, libnghttp2-14, libsystemd0, linux-libc-dev, etc.)
+# currently have NO fixed version available from Debian maintainers as of April 2026.
+#
+# Mitigation steps:
+# - Monitor for upstream security updates and rebuild image regularly
+# - Minimize container privileges (run as non-root if possible)
+# - Restrict network access to the container
+# - Remove unnecessary packages and files
+# - Document risk acceptance for audit/compliance
 
 
 # Enable Apache headers and rewrite modules for .htaccess support
