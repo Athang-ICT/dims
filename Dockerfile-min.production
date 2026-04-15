@@ -1,0 +1,55 @@
+# This is now your default Dockerfile for Apache + PHP 8.2, multi-stage, secure
+# Build with: docker build -t your-app:latest .
+
+FROM php:8.2-apache AS builder
+
+# Install build dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git unzip libzip-dev libicu-dev libonig-dev && \
+    docker-php-ext-install pdo pdo_mysql mbstring zip intl && \
+    apt-get purge -y --auto-remove && \
+    apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# Install Composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+WORKDIR /app
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --optimize-autoloader
+COPY . .
+
+# --- Runtime image ---
+FROM php:8.2-apache
+
+
+# Install only runtime dependencies and PHP extensions
+RUN apt-get update && \
+    # Upgrade openssl and libssl3t64 to fixed versions for CVE-2026-28390
+    apt-get install -y --no-install-recommends \
+    libzip-dev libicu-dev \
+    openssl=3.5.5-1~deb13u2 libssl3t64=3.5.5-1~deb13u2 && \
+    docker-php-ext-install pdo pdo_mysql intl && \
+    apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# --- Security Note ---
+# The following vulnerabilities in core libraries (e.g., libexpat1, libncursesw6, libnghttp2-14, libsystemd0, linux-libc-dev, etc.)
+# currently have NO fixed version available from Debian maintainers as of April 2026.
+#
+# Mitigation steps:
+# - Monitor for upstream security updates and rebuild image regularly
+# - Minimize container privileges (run as non-root if possible)
+# - Restrict network access to the container
+# - Remove unnecessary packages and files
+# - Document risk acceptance for audit/compliance
+
+
+# Enable Apache headers and rewrite modules for .htaccess support
+RUN a2enmod headers rewrite
+
+WORKDIR /var/www/html
+COPY --from=builder /app /var/www/html
+
+RUN chown -R www-data:www-data /var/www/html
+
+EXPOSE 80
+CMD ["apache2-foreground"]
