@@ -3,10 +3,6 @@
 
 /**
  * Global Configuration Override
- *
- * You can use this file for overriding configuration values from modules, etc.
- * You would place values in here that are agnostic to the environment and not
- *
  * NOTE: In practice, this file will typically be INCLUDED in your source
  * control, so do not include passwords or other sensitive information in this
  * Use database for session storage instead of file system. This is more secure and also allows for better performance in a distributed environment.
