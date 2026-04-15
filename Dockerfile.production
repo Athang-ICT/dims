@@ -119,12 +119,9 @@ RUN mkdir -p /var/www/data/cache /var/www/data/uploads \
     && chmod -R 755 /var/www/public \
     && chmod -R 777 /var/www/data/cache /var/www/data/uploads
 
+
 # Start Nginx + PHP-FPM together
-COPY <<'EOF' /start.sh
-#!/bin/sh
-php-fpm -D
-nginx -g "daemon off;"
-EOF
+ADD start.sh /start.sh
 RUN chmod +x /start.sh
 
 EXPOSE 80
