@@ -27,7 +27,7 @@ build:
     - docker build -f Dockerfile.production -t "${IMAGE}:$env:CI_COMMIT_SHA" -t "${IMAGE}:latest" .
     - Write-Host "Pushing Docker image..."
     - docker push "${IMAGE}:$env:CI_COMMIT_SHA"
-    - docker push "${IMAGE}:latest"
+    # - docker push "${IMAGE}:latest"
   rules:
     - if: '$CI_COMMIT_BRANCH =~ /^(main|staging|develop)$/'
 
