@@ -57,30 +57,31 @@
   font-weight: 600;
   margin-bottom: 0.5em;
 }
-/* Smaller Watch video guide button */
-  .small-guide-btn {
-    width: 150px !important;
-    height: 32px !important;
-    border: 2px solid #5AC994 !important;
-    background: #fff !important;
-    color: #5AC994 !important;
-    font-size: 13px !important;
-    font-weight: 500 !important;
-    font-family: Inter, sans-serif !important;
-    border-radius: 16px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 8px !important;
-    margin: 0 auto 18px auto !important;
-    transition: background 0.2s, color 0.2s !important;
-    padding: 0 !important;
-  }
-  .small-guide-btn:hover, .small-guide-btn:focus {
-    background: #5AC994 !important;
-    color: #fff !important;
-    box-shadow: 0 2px 8px rgba(90,201,148,0.10) !important;
-  }
+/* Unified Watch video guide button styles */
+.small-guide-btn {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  border: 2px solid #5AC994 !important;
+  background: #fff !important;
+  color: #5AC994 !important;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  font-family: Inter, sans-serif !important;
+  border-radius: 16px !important;
+  margin: 0 auto 18px auto !important;
+  transition: background 0.2s, color 0.2s !important;
+  min-width: 160px !important;
+  height: 38px !important;
+  padding: 0 24px !important;
+  white-space: nowrap !important;
+}
+.small-guide-btn:hover, .small-guide-btn:focus {
+  background: #5AC994 !important;
+  color: #fff !important;
+  box-shadow: 0 2px 8px rgba(90,201,148,0.10) !important;
+}
 /* Smaller Get Support heading */
 .small-support-title {
   color: #5AC994 !important;
@@ -113,12 +114,12 @@
   #deeplink-section {
     display: block !important;
   }
-  /* Watch Video Guide button: fix deformation and ensure padding on mobile */
+  /* Watch Video Guide button: ensure consistent sizing and prevent deformation on mobile */
   .small-guide-btn {
-    padding: 0 32px !important;
     min-width: 160px !important;
     height: 38px !important;
     font-size: 15px !important;
+    padding: 0 24px !important;
     white-space: nowrap !important;
   }
   /* Get Support font size on mobile (ensure 16px) */
