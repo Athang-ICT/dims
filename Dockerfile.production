@@ -1,3 +1,4 @@
+# cache bust: force rebuild for start.sh line endings fix
 # ─── Stage 1: Build ───────────────────────────────────────────────────────────
 FROM php:8.2-fpm-alpine AS builder
 
